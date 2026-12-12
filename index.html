@@ -504,26 +504,15 @@
       min-height: 76px;
     }
 
-    .bean-grind-notice {
-      background-color: #F7F2EC;
-      border: 1px solid #DFD2C3;
-      color: #4E342E;
-      font-size: 0.81rem;
-      padding: 9px 12px;
-      border-radius: 10px;
-      margin-bottom: 14px;
-      line-height: 1.5;
-    }
-
     .delivery-notice {
       background-color: var(--promo-bg);
       border: 1px solid #F0C38E;
       color: var(--promo-text);
       font-size: 0.83rem;
-      padding: 10px 12px;
+      padding: 11px 13px;
       border-radius: 10px;
       margin-bottom: 14px;
-      line-height: 1.55;
+      line-height: 1.6;
     }
 
     .delivery-notice.pickup {
@@ -672,15 +661,11 @@
         <span class="field-hint">※ 已自動排除週六、週日及國定／店休日（限週一～週五 08:00～16:00 自取；若有備選日期請填寫於下方備註欄）。</span>
       </div>
 
-      <div class="bean-grind-notice">
-        🫘 <strong>原豆出貨說明：</strong>全品項預設以<strong>原豆出貨</strong>（保留最佳鮮度）；如有代客磨粉需求，須完成預先付款後始進行研磨，請於訂單確認後在 LINE 告知沖煮器材。
-      </div>
-
       <div class="delivery-notice" id="delivery-notice"></div>
 
       <div class="form-group">
         <label for="order-note">備註欄</label>
-        <textarea id="order-note" placeholder="如：自取備選日期、或希望與我們聯繫的時段"></textarea>
+        <textarea id="order-note" placeholder="如：7-11寄送如需代客磨粉請填寫沖煮器材（須預付）、或自取備選日期"></textarea>
       </div>
 
       <div class="submit-disclaimer">
@@ -1107,18 +1092,27 @@
         dateGroup.style.display = "block";
         noticeEl.className = "delivery-notice pickup";
         noticeEl.innerHTML = [
-          "📍 <strong>自取地點：</strong>台北市基隆路二段19-1號（捷運信義線 101大樓站）",
+          "🫘 <strong>出貨說明：</strong>預設原豆出貨（保留最佳鮮度）；如需代客磨粉，自取時再請告知沖煮器具。",
+          "📍 <strong>自取地點：</strong>台北市基隆路二段19-1號（捷運信義線 101大樓站2號出口）",
           "🕒 <strong>營業時間：</strong>週一~週五 08:00~16:00",
-          "💳 <strong>付款與保留說明：</strong>待確認，稍後傳 LINE 付款網址；為保留您的訂購品項，請於收到網址後 12 小時內完成付款（逾期將自動釋出庫存），付款後請告知，謝謝。"
+          "💳 <strong>付款與取貨說明：</strong>待確認，訂單確認後為您保留品項，請於預約自取日現場付款取貨即可，謝謝。"
         ].join("<br>");
       } else {
         dateGroup.style.display = "none";
         if (isFreeShipping) {
           noticeEl.className = "delivery-notice free-ship";
-          noticeEl.innerHTML = "🎉 <strong>已享 7-11 店到店到付免運</strong>（咖啡豆任選滿 2 包）！<br>📦 送出訂單後，將依據訂購品項確認，稍後提供專屬 7-11 下單網址供您填寫取貨門市與收件資料。";
+          noticeEl.innerHTML = [
+            "🫘 <strong>出貨說明：</strong>預設原豆出貨（保留最佳鮮度）；如需代客磨粉，須完成預付後始進行研磨，請於備註欄告知沖煮器材。",
+            "🎉 <strong>運費說明：</strong>已享 7-11 店到店免運（咖啡豆任選滿 2 包）！",
+            "📦 送出訂單後，將依據訂購品項確認，稍後提供專屬 7-11 下單網址；如需代客磨粉，則提供預付款資訊。"
+          ].join("<br>");
         } else {
           noticeEl.className = "delivery-notice";
-          noticeEl.innerHTML = "💡 <strong>運費說明：</strong>未滿 2 包咖啡豆，7-11 店到店到付運費為 <strong>NT$40</strong>（咖啡豆任選 2 包即享免運）。<br>📦 送出訂單後，將依據訂購品項確認，稍後提供專屬 7-11 下單網址。";
+          noticeEl.innerHTML = [
+            "🫘 <strong>出貨說明：</strong>預設原豆出貨（保留最佳鮮度）；如需代客磨粉，須完成預付後始進行研磨，請於備註欄告知沖煮器材。",
+            "💡 <strong>運費說明：</strong>未滿 2 包咖啡豆，7-11 店到店運費為 <strong>NT$40</strong>（咖啡豆任選 2 包即享免運，回上一頁加選）。",
+            "📦 送出訂單後，將依據訂購品項確認，稍後提供專屬 7-11 下單網址；如需代客磨粉，則提供預付款資訊。"
+          ].join("<br>");
         }
       }
     }
@@ -1174,19 +1168,19 @@
 
       if (is711) {
         const shipStatus = isFreeShipping
-          ? "享咖啡豆任選2包到付免運"
-          : "未滿2包咖啡豆，到付運費 NT$40";
-        deliveryText = `7-11 店到店（${shipStatus}｜稍後依據訂購品項提供 7-11 下單網址）`;
+          ? "享咖啡豆任選2包免運"
+          : "未滿2包咖啡豆，運費 NT$40";
+        deliveryText = `7-11 店到店（${shipStatus}｜稍後依據訂購品項提供專屬 7-11 下單網址）`;
         amountSummaryText = [
           `📦 商品小計：NT$${totalAmount.toLocaleString()}${savedAmount > 0 ? `（已享濾紙加購省 $${savedAmount}）` : ""}`,
-          `🚚 7-11 到付運費：${isFreeShipping ? "NT$0（免運）" : "NT$40"}`,
+          `🚚 7-11 運費：${isFreeShipping ? "NT$0（免運）" : "NT$40"}`,
           `💰 訂單預估總金額：NT$${grandTotal.toLocaleString()}`
         ].join("\n");
-        footerNote = "※ 訂單需經確認方始進行（全品項預設原豆出貨；確認訂購品項後，將提供專屬 7-11 下單網址填寫取貨門市與收件資料）。";
+        footerNote = "※ 訂單需經確認方始進行（預設原豆出貨；如需代客磨粉，須完成預付後始進行研磨，稍後提供專屬 7-11 下單網址或預付款資訊）。";
       } else {
-        deliveryText = `店面自取（預計自取日：${pickupDate}）\n📍 地點：台北市基隆路二段19-1號（捷運信義線 101大樓站／週一~週五 08:00~16:00）`;
+        deliveryText = `店面自取（預計自取日：${pickupDate}）\n📍 地點：台北市基隆路二段19-1號（捷運信義線 101大樓站2號出口／週一~週五 08:00~16:00）`;
         amountSummaryText = `💰 商品預估總金額：NT$${totalAmount.toLocaleString()}${savedAmount > 0 ? `（已享濾紙加購省 $${savedAmount}）` : ""}`;
-        footerNote = "待確認，稍後傳 LINE 付款網址（全品項預設原豆出貨）；為保留您的訂購品項，請於收到網址後 12 小時內完成付款（逾期將自動釋出庫存），付款後請告知，謝謝。";
+        footerNote = "※ 訂單需經確認方始進行（預設原豆出貨；如需代客磨粉，自取時再請告知沖煮器具，預約自取日現場付款取貨即可）。";
       }
 
       const messageText = [
