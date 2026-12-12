@@ -151,12 +151,6 @@
       font-weight: 700;
     }
 
-    .stock-badge.low {
-      background-color: #FFEBE6;
-      color: #C62828;
-      border: 1px solid #FFCDD2;
-    }
-
     .stock-badge.out {
       background-color: #E0E0E0;
       color: #555555;
@@ -186,7 +180,18 @@
     .flavor-desc {
       font-size: 0.85rem;
       color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .mood-box {
+      font-size: 0.8rem;
+      color: #6B4F3B;
+      background-color: #FAF4EC;
+      border-left: 3px solid #C89B6E;
+      padding: 5px 9px;
+      border-radius: 6px;
       margin-bottom: 10px;
+      line-height: 1.45;
     }
 
     .card-bottom {
@@ -528,7 +533,7 @@
       </div>
       <div class="promo-row">
         <span>🎁</span>
-        <span>加購禮遇：每購 <strong>1 包咖啡豆</strong>，可享 <strong>1 包</strong> HARIO V60 濾紙 <strong>NT$100</strong> 加購價（超出包數以原價計算）！</span>
+        <span>加購禮遇：每購 <strong>1 包咖啡豆</strong>，可享 <strong>1 包</strong> HARIO V60 濾紙 <strong>NT$100</strong> 加購價！</span>
       </div>
     </div>
 
@@ -698,18 +703,19 @@
         const card = document.createElement("div");
         card.className = "product-card" + (qty > 0 ? " selected" : "") + (isSoldOut ? " sold-out" : "");
 
-        let stockBadgeHtml = "";
-        if (isSoldOut) {
-          stockBadgeHtml = `<span class="stock-badge out">本批已售完</span>`;
-        } else if (maxStock !== Infinity && maxStock <= 3) {
-          stockBadgeHtml = `<span class="stock-badge low">僅剩 ${maxStock} 包</span>`;
-        }
+        const stockBadgeHtml = isSoldOut
+          ? `<span class="stock-badge out">本批已售完</span>`
+          : "";
 
         const priceHtml = isDiscounted
           ? `<span class="price">NT$100</span><span class="price-strike">NT$${item.price}</span><span class="price-unit">/ 包 (加購價・每包豆限1包)</span>`
           : `<span class="price">NT$${item.price}</span><span class="price-unit">/ 包</span>`;
 
         const disablePlus = isSoldOut || (qty >= maxStock);
+
+        const moodHtml = item.mood
+          ? `<div class="mood-box">✨ <strong>推薦理由：</strong>${item.mood}</div>`
+          : "";
 
         card.innerHTML = `
           <div class="card-top">
@@ -727,6 +733,7 @@
             </div>
           </div>
           <div class="flavor-desc">${item.flavor}</div>
+          ${moodHtml}
           <div class="card-bottom">
             <div class="price-box">${priceHtml}</div>
             <div class="stepper">
@@ -896,7 +903,7 @@
         noticeEl.innerHTML = [
           "📍 <strong>自取地點：</strong>台北市基隆路二段19-1號（捷運信義線 101大樓站）",
           "🕒 <strong>營業時間：</strong>週一~週五 08:00~16:00",
-          "💳 <strong>付款與保留說明：</strong>待確認，稍後傳 LINE 付款網址；為保留您的訂購品項，請於收到網址後 24 小時內完成付款（逾期將自動釋出庫存），付款後請告知，謝謝。"
+          "💳 <strong>付款與保留說明：</strong>待確認，稍後傳 LINE 付款網址；為保留您的訂購品項，請於收到網址後 12 小時內完成付款（逾期將自動釋出庫存），付款後請告知，謝謝。"
         ].join("<br>");
       } else {
         dateGroup.style.display = "none";
@@ -943,7 +950,7 @@
         footerNote = "※ 訂單需經確認方始進行（確認訂購品項後，將提供專屬 7-11 下單網址填寫取貨門市與收件資料）。";
       } else {
         deliveryText = `店面自取（預計自取日：${pickupDate}）\n📍 地點：台北市基隆路二段19-1號（捷運信義線 101大樓站／週一~週五 08:00~16:00）`;
-        footerNote = "待確認，稍後傳 LINE 付款網址；為保留您的訂購品項，請於收到網址後 24 小時內完成付款（逾期將自動釋出庫存），付款後請告知，謝謝。";
+        footerNote = "待確認，稍後傳 LINE 付款網址；為保留您的訂購品項，請於收到網址後 12 小時內完成付款（逾期將自動釋出庫存），付款後請告知，謝謝。";
       }
 
       const messageText = [
