@@ -634,10 +634,8 @@
         dateInput.min = todayStr;
       }
 
-      // 1. 優先抓取雲端豆單（不被 LIFF 初始化阻塞）
       fetchMenuFromSheets();
 
-      // 2. 背景同步初始化 LINE LIFF
       if (typeof liff !== "undefined" && LIFF_ID) {
         liff.init({ liffId: LIFF_ID })
           .then(() => {
@@ -982,8 +980,7 @@
       const itemText = lines.map((l, idx) => {
         const subTag = l.breakdown ? `｜${l.breakdown}` : "";
         return `${idx + 1}. ${l.name} × ${l.qty} ($${l.subtotal}${subTag})`;
-      }).join("
-");
+      }).join("\n");
 
       let deliveryText = "";
       let amountSummaryText = "";
@@ -998,12 +995,10 @@
           `📦 商品小計：NT$${totalAmount.toLocaleString()}${savedAmount > 0 ? `（已享濾紙加購省 $${savedAmount}）` : ""}`,
           `🚚 7-11 到付運費：${isFreeShipping ? "NT$0（免運）" : "NT$40"}`,
           `💰 訂單預估總金額：NT$${grandTotal.toLocaleString()}`
-        ].join("
-");
+        ].join("\n");
         footerNote = "※ 訂單需經確認方始進行（確認訂購品項後，將提供專屬 7-11 下單網址填寫取貨門市與收件資料）。";
       } else {
-        deliveryText = `店面自取（預計自取日：${pickupDate}）
-📍 地點：台北市基隆路二段19-1號（捷運信義線 101大樓站／週一~週五 08:00~16:00）`;
+        deliveryText = `店面自取（預計自取日：${pickupDate}）\n📍 地點：台北市基隆路二段19-1號（捷運信義線 101大樓站／週一~週五 08:00~16:00）`;
         amountSummaryText = `💰 商品預估總金額：NT$${totalAmount.toLocaleString()}${savedAmount > 0 ? `（已享濾紙加購省 $${savedAmount}）` : ""}`;
         footerNote = "待確認，稍後傳 LINE 付款網址；為保留您的訂購品項，請於收到網址後 12 小時內完成付款（逾期將自動釋出庫存），付款後請告知，謝謝。";
       }
@@ -1021,8 +1016,7 @@
         `📝 備註：${note || "無"}`,
         "------------------------",
         footerNote
-      ].join("
-");
+      ].join("\n");
 
       const submitBtn = document.getElementById("btn-submit-order");
       submitBtn.disabled = true;
@@ -1035,17 +1029,13 @@
           liff.closeWindow();
         } else {
           await navigator.clipboard.writeText(messageText);
-          alert("目前非在 LINE App 內開啟，已為您複製完整訂單內容，請直接貼上傳送給 313 CAFE：
-
-" + messageText);
+          alert("目前非在 LINE App 內開啟，已為您複製完整訂單內容，請直接貼上傳送給 313 CAFE：\n\n" + messageText);
           submitBtn.disabled = false;
           submitBtn.querySelector(".btn-main-text").innerText = "送出訂單至 313 CAFE LINE@";
         }
       } catch (err) {
         console.error("傳送失敗:", err);
-        alert("傳送時發生錯誤，請確認已在 LINE Developers 開啟 LIFF 的 chat_message.write 權限。
-
-" + err.message);
+        alert("傳送時發生錯誤，請確認已在 LINE Developers 開啟 LIFF 的 chat_message.write 權限。\n\n" + err.message);
         submitBtn.disabled = false;
         submitBtn.querySelector(".btn-main-text").innerText = "送出訂單至 313 CAFE LINE@";
       }
