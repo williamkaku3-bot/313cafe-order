@@ -19,6 +19,7 @@
       --border-light: #E8DFD5;
       --text-main: #2C221E;
       --text-muted: #756760;
+      --line-green: #06C755;
     }
 
     * {
@@ -60,7 +61,7 @@
     }
 
     .promo-banner {
-      margin: 14px 0 6px;
+      margin: 14px 0 10px;
       background-color: var(--promo-bg);
       border: 1px dashed #E69A50;
       border-radius: 12px;
@@ -77,6 +78,46 @@
       display: flex;
       align-items: flex-start;
       gap: 6px;
+    }
+
+    .cs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 9px 14px;
+      margin-bottom: 6px;
+      box-shadow: 0 2px 5px rgba(62, 39, 35, 0.03);
+    }
+
+    .cs-info {
+      font-size: 0.8rem;
+      color: var(--coffee-dark);
+      line-height: 1.35;
+    }
+
+    .cs-info span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .btn-line-cs {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: var(--line-green);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 20px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(6, 199, 85, 0.22);
     }
 
     .container {
@@ -431,11 +472,18 @@
       color: var(--text-muted);
     }
 
+    .required-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #C65102;
+    }
+
     .field-hint {
       font-size: 0.76rem;
       color: var(--text-muted);
       margin-top: 4px;
       display: block;
+      line-height: 1.45;
     }
 
     .form-group input,
@@ -454,6 +502,17 @@
     .form-group textarea {
       resize: vertical;
       min-height: 76px;
+    }
+
+    .bean-grind-notice {
+      background-color: #F7F2EC;
+      border: 1px solid #DFD2C3;
+      color: #4E342E;
+      font-size: 0.81rem;
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      line-height: 1.5;
     }
 
     .delivery-notice {
@@ -543,12 +602,22 @@
       </div>
     </div>
 
+    <div class="cs-bar">
+      <div class="cs-info">
+        <strong>豆款風味諮詢／訂單聯繫</strong>
+        <span>官方 LINE@ ID：@ily7099d</span>
+      </div>
+      <a class="btn-line-cs" href="https://lin.ee/ZQuA5zV" target="_blank" rel="noopener noreferrer">
+        💬 聯繫 LINE@ 客服
+      </a>
+    </div>
+
     <div id="loading" class="loading">☕ 正在從雲端同步今日新鮮豆單...</div>
 
     <div id="menu-container" style="display: none;">
       <div class="section-title">
         <span>精選單品咖啡豆</span>
-        <span class="section-sub">(225g/包)</span>
+        <span class="section-sub">(225g/包・原豆出貨)</span>
       </div>
       <div id="bean-list"></div>
 
@@ -582,9 +651,9 @@
       <div class="order-preview" id="modal-order-preview"></div>
 
       <div class="form-group">
-        <label for="customer-info">訂購人稱呼／手機 <span class="optional-tag">（選填）</span></label>
-        <input type="text" id="customer-info" placeholder="例如：王小明 / 0912-345-678（不填亦可直接送出）" />
-        <span class="field-hint">※ 透過 LINE@ 訂購可直接聯繫；若方便自取核對或物流通知，歡迎留下稱呼與手機。</span>
+        <label for="customer-info" id="customer-label">訂購人姓名／手機 <span class="required-tag">*（必填）</span></label>
+        <input type="text" id="customer-info" placeholder="例如：王小明 / 0912-345-678" />
+        <span class="field-hint" id="customer-hint">※ 非透過 LINE@ App 內訂購，請務必填寫姓名與聯絡手機以便確認訂單。</span>
       </div>
 
       <div class="form-group">
@@ -597,15 +666,21 @@
 
       <div class="form-group" id="pickup-date-group">
         <label for="pickup-date">預計自取日期（首選單日）*</label>
-        <input type="date" id="pickup-date" />
-        <span class="field-hint">※ 限週一～週五 08:00～16:00 自取；若有其他備選日期，請填寫於下方備註欄。</span>
+        <select id="pickup-date">
+          <option value="">請選擇預計自取營業日...</option>
+        </select>
+        <span class="field-hint">※ 已自動排除週六、週日及國定／店休日（限週一～週五 08:00～16:00 自取；若有備選日期請填寫於下方備註欄）。</span>
+      </div>
+
+      <div class="bean-grind-notice">
+        🫘 <strong>原豆出貨說明：</strong>全品項預設以<strong>原豆出貨</strong>（保留最佳鮮度）；如有代客磨粉需求，須完成預先付款後始進行研磨，請於訂單確認後在 LINE 告知沖煮器材。
       </div>
 
       <div class="delivery-notice" id="delivery-notice"></div>
 
       <div class="form-group">
         <label for="order-note">備註欄</label>
-        <textarea id="order-note" placeholder="如：需要磨粉請告知沖煮器材；自取若有備選日期亦可填寫於此"></textarea>
+        <textarea id="order-note" placeholder="如：自取備選日期、或希望與我們聯繫的時段"></textarea>
       </div>
 
       <div class="submit-disclaimer">
@@ -622,23 +697,105 @@
   <script>
     const LIFF_ID = "2013148417-mLhl2Afg";
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxBqV4qsHIQr2f34CXVXXAn4Z2eU3w2XlIZ-SbF1JR8qkrnLsx8X6_lKtDNU4CG6jej/exec";
+    const LINE_OA_ID = "@ily7099d";
+
+    // 內建台灣國定假日（2026年底～2027全年），亦會與 Google 試算表「公休日」合併遮蔽
+    const BUILTIN_TW_HOLIDAYS = [
+      "2026-12-25", // 行憲紀念日
+      "2027-01-01", // 元旦
+      "2027-02-05", "2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", "2027-02-10", // 2027 農曆春節連假
+      "2027-02-28", "2027-03-01", // 和平紀念日及補假
+      "2027-04-04", "2027-04-05", // 兒童節與民族掃墓節
+      "2027-05-01", // 勞動節
+      "2027-06-09", // 端午節
+      "2027-09-15", // 中秋節
+      "2027-09-28", // 教師節
+      "2027-10-10", "2027-10-11", // 國慶日及補假
+      "2027-10-25", // 臺灣光復暨金門古寧頭大捷紀念日
+      "2027-12-25"  // 行憲紀念日
+    ];
 
     let catalog = [];
     let cart = {};
     let lineDisplayName = "";
+    let customHolidays = [];
 
-    window.onload = function () {
-      const todayStr = new Date().toISOString().split("T")[0];
-      const dateInput = document.getElementById("pickup-date");
-      if (dateInput) {
-        dateInput.min = todayStr;
+    function isInsideLineClient() {
+      return (typeof liff !== "undefined" && typeof liff.isInClient === "function" && liff.isInClient());
+    }
+
+    // 依據開啟環境切換訂購人欄位為「選填（LINE內）」或「必填（外部網頁）」
+    function updateCustomerFieldRequirement() {
+      const labelEl = document.getElementById("customer-label");
+      const inputEl = document.getElementById("customer-info");
+      const hintEl = document.getElementById("customer-hint");
+      if (!labelEl || !inputEl || !hintEl) return;
+
+      if (isInsideLineClient()) {
+        labelEl.innerHTML = '訂購人稱呼／手機 <span class="optional-tag">（選填）</span>';
+        inputEl.placeholder = "例如：王小明 / 0912-345-678（不填亦可直接送出）";
+        hintEl.innerText = "※ 透過 LINE@ 訂購可直接聯繫；若方便自取核對或物流通知，歡迎留下稱呼與手機。";
+      } else {
+        labelEl.innerHTML = '訂購人姓名／手機 <span class="required-tag">*（必填）</span>';
+        inputEl.placeholder = "請填寫姓名與手機（例如：王小明 / 0912-345-678）";
+        hintEl.innerText = "※ 非透過 LINE@ App 內訂購，請務必填寫姓名與聯絡手機以便確認訂單。";
+      }
+    }
+
+    function getTaiwanNow() {
+      const now = new Date();
+      return new Date(now.getTime() + 8 * 60 * 60 * 1000);
+    }
+
+    // 產生未來 14 個實際營業日下拉選單（從下一個營業日起算，排除週六、週日、國定假日與試算表公休日）
+    function populateBusinessDays() {
+      const selectEl = document.getElementById("pickup-date");
+      if (!selectEl) return;
+
+      const blockedSet = new Set([
+        ...BUILTIN_TW_HOLIDAYS,
+        ...customHolidays.map(d => String(d).trim().replace(/\//g, "-"))
+      ]);
+
+      const weekdayNames = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
+      const twNow = getTaiwanNow();
+      const cursor = new Date(Date.UTC(twNow.getUTCFullYear(), twNow.getUTCMonth(), twNow.getUTCDate() + 1));
+
+      let optionsHtml = '<option value="">請選擇預計自取營業日...</option>';
+      let addedCount = 0;
+      let guard = 0;
+
+      while (addedCount < 14 && guard < 120) {
+        const dow = cursor.getUTCDay();
+        const yyyy = cursor.getUTCFullYear();
+        const mm = String(cursor.getUTCMonth() + 1).padStart(2, "0");
+        const dd = String(cursor.getUTCDate()).padStart(2, "0");
+        const isoDate = `${yyyy}-${mm}-${dd}`;
+
+        if (dow !== 0 && dow !== 6 && !blockedSet.has(isoDate)) {
+          const label = `${yyyy}/${mm}/${dd} (${weekdayNames[dow]})`;
+          optionsHtml += `<option value="${label}">${label}</option>`;
+          addedCount++;
+        }
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
+        guard++;
       }
 
+      selectEl.innerHTML = optionsHtml;
+    }
+
+    window.onload = function () {
+      populateBusinessDays();
+      updateCustomerFieldRequirement();
+
+      // 1. 優先抓取雲端豆單與公休日（不被 LIFF 初始化阻塞）
       fetchMenuFromSheets();
 
+      // 2. 背景同步初始化 LINE LIFF
       if (typeof liff !== "undefined" && LIFF_ID) {
         liff.init({ liffId: LIFF_ID })
           .then(() => {
+            updateCustomerFieldRequirement();
             if (liff.isLoggedIn()) {
               return liff.getProfile();
             }
@@ -654,6 +811,7 @@
           })
           .catch(err => {
             console.warn("LIFF 初始化提醒:", err);
+            updateCustomerFieldRequirement();
           });
       }
     };
@@ -664,7 +822,11 @@
         const res = await fetch(GAS_API_URL);
         const data = await res.json();
         if (data.status === "success") {
-          catalog = data.items;
+          catalog = data.items || [];
+          if (Array.isArray(data.holidays)) {
+            customHolidays = data.holidays;
+            populateBusinessDays();
+          }
           renderCatalog();
           loadingEl.style.display = "none";
           document.getElementById("menu-container").style.display = "block";
@@ -879,6 +1041,7 @@
     }
 
     function openCheckoutModal() {
+      updateCustomerFieldRequirement();
       updateCheckoutModal();
       document.getElementById("checkout-modal").classList.add("open");
     }
@@ -960,8 +1123,31 @@
       }
     }
 
+    // 非同步備份訂單至 Google 試算表「訂單紀錄」工作表（不阻擋主流程）
+    async function backupOrderToSheets(payload) {
+      try {
+        await fetch(GAS_API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {
+        console.warn("雲端訂單備份提醒:", e);
+      }
+    }
+
     async function submitOrderToLine() {
+      const inLine = isInsideLineClient();
       const customerInput = document.getElementById("customer-info").value.trim();
+
+      // 非透過 LINE@ App 內訂購時，強制檢查姓名與手機必填
+      if (!inLine && !customerInput) {
+        alert("非透過 LINE@ App 內訂購，請務必填寫「訂購人姓名／手機」喔！");
+        document.getElementById("customer-info").focus();
+        return;
+      }
+
       const customerDisplay = customerInput || lineDisplayName || "LINE 訂購貴賓";
       const deliveryMethod = document.getElementById("delivery-method").value;
       const pickupDate = document.getElementById("pickup-date").value;
@@ -996,11 +1182,11 @@
           `🚚 7-11 到付運費：${isFreeShipping ? "NT$0（免運）" : "NT$40"}`,
           `💰 訂單預估總金額：NT$${grandTotal.toLocaleString()}`
         ].join("\n");
-        footerNote = "※ 訂單需經確認方始進行（確認訂購品項後，將提供專屬 7-11 下單網址填寫取貨門市與收件資料）。";
+        footerNote = "※ 訂單需經確認方始進行（全品項預設原豆出貨；確認訂購品項後，將提供專屬 7-11 下單網址填寫取貨門市與收件資料）。";
       } else {
         deliveryText = `店面自取（預計自取日：${pickupDate}）\n📍 地點：台北市基隆路二段19-1號（捷運信義線 101大樓站／週一~週五 08:00~16:00）`;
         amountSummaryText = `💰 商品預估總金額：NT$${totalAmount.toLocaleString()}${savedAmount > 0 ? `（已享濾紙加購省 $${savedAmount}）` : ""}`;
-        footerNote = "待確認，稍後傳 LINE 付款網址；為保留您的訂購品項，請於收到網址後 12 小時內完成付款（逾期將自動釋出庫存），付款後請告知，謝謝。";
+        footerNote = "待確認，稍後傳 LINE 付款網址（全品項預設原豆出貨）；為保留您的訂購品項，請於收到網址後 12 小時內完成付款（逾期將自動釋出庫存），付款後請告知，謝謝。";
       }
 
       const messageText = [
@@ -1009,7 +1195,7 @@
         `👤 訂購人：${customerDisplay}`,
         `🚚 取貨方式：${deliveryText}`,
         "",
-        "🛒 訂購明細：",
+        "🛒 訂購明細（原豆）：",
         itemText,
         "",
         amountSummaryText,
@@ -1022,20 +1208,36 @@
       submitBtn.disabled = true;
       submitBtn.querySelector(".btn-main-text").innerText = "訂單傳送中...";
 
+      // 同步寫入 Google 試算表「訂單紀錄」（預設待確認、不自動扣庫存）
+      await backupOrderToSheets({
+        customer: customerDisplay,
+        source: inLine ? "LINE@ LIFF 內" : "外部網頁瀏覽器",
+        deliveryMethod: deliveryMethod,
+        pickupDate: is711 ? "-" : pickupDate,
+        itemsText: itemText,
+        totalAmount: grandTotal,
+        note: note || "無"
+      });
+
       try {
-        if (typeof liff !== "undefined" && liff.isInClient()) {
+        if (inLine) {
           await liff.sendMessages([{ type: "text", text: messageText }]);
           alert("✅ 訂單已成功送出至 313 CAFE LINE@！（訂單需經確認後始進行）");
           liff.closeWindow();
         } else {
-          await navigator.clipboard.writeText(messageText);
-          alert("目前非在 LINE App 內開啟，已為您複製完整訂單內容，請直接貼上傳送給 313 CAFE：\n\n" + messageText);
+          // 外部瀏覽器：先複製剪貼簿備份，再跳轉喚醒 LINE@ (@ily7099d) 並自動帶入訂單文字
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try { await navigator.clipboard.writeText(messageText); } catch (e) {}
+          }
+          const oaUrl = `https://line.me/R/oaMessage/${encodeURIComponent(LINE_OA_ID)}/?${encodeURIComponent(messageText)}`;
+          alert("✅ 訂單已留存！接下來將為您開啟 313 CAFE LINE@（@ily7099d）並自動帶入訂購明細，請在 LINE 對話框按下「傳送」即可（訂單需經確認後始進行）。");
+          window.location.href = oaUrl;
           submitBtn.disabled = false;
           submitBtn.querySelector(".btn-main-text").innerText = "送出訂單至 313 CAFE LINE@";
         }
       } catch (err) {
         console.error("傳送失敗:", err);
-        alert("傳送時發生錯誤，請確認已在 LINE Developers 開啟 LIFF 的 chat_message.write 權限。\n\n" + err.message);
+        alert("傳送時發生錯誤，請確認已在 LINE Developers 開啟 LIFF 的 chat_message.write 權限，或點擊上方「聯繫 LINE@ 客服」直接傳送。\n\n" + err.message);
         submitBtn.disabled = false;
         submitBtn.querySelector(".btn-main-text").innerText = "送出訂單至 313 CAFE LINE@";
       }
