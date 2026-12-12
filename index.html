@@ -395,6 +395,17 @@
       min-height: 72px;
     }
 
+    .delivery-notice {
+      background-color: var(--promo-bg);
+      border: 1px solid #F0C38E;
+      color: var(--promo-text);
+      font-size: 0.83rem;
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
     .btn-submit {
       width: 100%;
       background: #06C755;
@@ -474,15 +485,14 @@
 
       <div class="form-group">
         <label for="delivery-method">取貨／寄送方式 *</label>
-        <select id="delivery-method" onchange="toggleStoreField()">
+        <select id="delivery-method" onchange="toggleDeliveryNotice()">
           <option value="店面自取">店面自取</option>
           <option value="7-11 店到店">7-11 店到店</option>
         </select>
       </div>
 
-      <div class="form-group" id="store-group" style="display: none;">
-        <label for="store-name">7-11 取貨門市名稱或店號 *</label>
-        <input type="text" id="store-name" placeholder="例如：石牌門市（或 6 位數店號）" />
+      <div class="delivery-notice" id="store-notice" style="display: none;">
+        📦 選擇 7-11 店到店：送出訂單後，主理人將依據您的訂購品項確認，稍後於聊天室傳送專屬 7-11 下單網址供您填寫取貨門市與收件資料。
       </div>
 
       <div class="form-group">
@@ -680,6 +690,7 @@
       `;
 
       previewEl.innerHTML = html;
+      toggleDeliveryNotice();
       document.getElementById("checkout-modal").classList.add("open");
     }
 
@@ -687,23 +698,18 @@
       document.getElementById("checkout-modal").classList.remove("open");
     }
 
-    function toggleStoreField() {
+    function toggleDeliveryNotice() {
       const method = document.getElementById("delivery-method").value;
-      document.getElementById("store-group").style.display = (method === "7-11 店到店") ? "block" : "none";
+      document.getElementById("store-notice").style.display = (method === "7-11 店到店") ? "block" : "none";
     }
 
     async function submitOrderToLine() {
       const customerInfo = document.getElementById("customer-info").value.trim();
       const deliveryMethod = document.getElementById("delivery-method").value;
-      const storeName = document.getElementById("store-name").value.trim();
       const note = document.getElementById("order-note").value.trim();
 
       if (!customerInfo) {
         alert("請填寫「訂購人姓名／手機」喔！");
-        return;
-      }
-      if (deliveryMethod === "7-11 店到店" && !storeName) {
-        alert("選擇 7-11 店到店時，請填寫「取貨門市名稱或店號」！");
         return;
       }
 
@@ -713,8 +719,12 @@
       ).join("\n");
 
       const deliveryText = deliveryMethod === "7-11 店到店"
-        ? `7-11 店到店（${storeName}）`
+        ? "7-11 店到店（稍後依據訂購品項提供 7-11 下單網址）"
         : "店面自取";
+
+      const footerNote = deliveryMethod === "7-11 店到店"
+        ? "（主理人確認訂購品項後，將提供專屬 7-11 下單網址填寫收件資料）"
+        : "（運費與最終金額將由主理人確認後回覆）";
 
       const messageText = [
         "☕ 【313 CAFE 線上訂購單】",
@@ -728,7 +738,7 @@
         `💰 商品預估小計：NT$${totalAmount.toLocaleString()}${savedAmount > 0 ? `（已享濾紙加購省 $${savedAmount}）` : ""}`,
         `📝 備註：${note || "無"}`,
         "------------------------",
-        "（運費與最終金額將由主理人確認後回覆）"
+        footerNote
       ].join("\n");
 
       const submitBtn = document.getElementById("btn-submit-order");
