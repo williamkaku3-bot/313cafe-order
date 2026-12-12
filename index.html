@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>313 CAFE｜現烘精品豆單・線上訂購</title>
+  <!-- LINE LIFF SDK -->
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root {
+      --bg-cream: #FAF7F2;
+      --card-bg: #FFFFFF;
+      --coffee-dark: #3E2723;
+      --coffee-primary: #6D4C41;
+      --coffee-accent: #A1662F;
+      --badge-bg: #F3EAE1;
+      --promo-bg: #FFF3E0;
+      --promo-text: #C65102;
+      --border-light: #E8DFD5;
+      --text-main: #2C221E;
+      --text-muted: #756760;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 110px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #3E2723 0%, #5D4037 100%);
+      color: #FFFDF9;
+      padding: 24px 20px 20px;
+      text-align: center;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 12px rgba(62, 39, 35, 0.12);
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      letter-spacing: 2px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: #E6D7C8;
+      letter-spacing: 0.5px;
+    }
+
+    /* Promo Banner */
+    .promo-banner {
+      margin: 14px 0 6px;
+      background-color: var(--promo-bg);
+      border: 1px dashed #E69A50;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.83rem;
+      color: var(--promo-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    /* Container */
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 8px 16px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--coffee-dark);
+      margin: 16px 0 10px;
+      padding-left: 10px;
+      border-left: 4px solid var(--coffee-accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-sub {
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    /* Product Card */
+    .product-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(62, 39, 35, 0.04);
+      transition: border-color 0.2s;
+    }
+
+    .product-card.selected {
+      border: 1.5px solid var(--coffee-accent);
+      background-color: #FFFDFB;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .product-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--coffee-dark);
+      margin-bottom: 6px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tag {
+      font-size: 0.74rem;
+      background-color: var(--badge-bg);
+      color: var(--coffee-primary);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .tag.temp {
+      background-color: #EEF4F8;
+      color: #365B73;
+    }
+
+    .flavor-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid #F3ECE4;
+    }
+
+    .price-box {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .price {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--coffee-accent);
+    }
+
+    .price-unit {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .price-strike {
+      font-size: 0.82rem;
+      color: #A0938C;
+      text-decoration: line-through;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-cream);
+      padding: 4px 8px;
+      border-radius: 20px;
+      border: 1px solid var(--border-light);
+    }
+
+    .stepper button {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: var(--coffee-dark);
+      color: #FFF;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stepper button:disabled {
+      background: #D6CBC2;
+      cursor: not-allowed;
+    }
+
+    .stepper span {
+      min-width: 20px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Bottom Floating Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-light);
+      padding: 12px 18px;
+      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06);
+      z-index: 90;
+    }
+
+    .bottom-inner {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cart-summary {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cart-total {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--coffee-dark);
+    }
+
+    .cart-detail {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .discount-badge {
+      color: var(--promo-text);
+      font-weight: 600;
+    }
+
+    .btn-checkout {
+      background: var(--coffee-dark);
+      color: #FFF;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-checkout:disabled {
+      background: #C9BEB5;
+      cursor: not-allowed;
+    }
+
+    /* Checkout Modal / Drawer */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 20, 15, 0.55);
+      z-index: 100;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: #FFFDF9;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 20px 20px 28px;
+      animation: slideUp 0.25s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.12rem;
+      color: var(--coffee-dark);
+    }
+
+    .btn-close {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .order-preview {
+      background: var(--bg-cream);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+    }
+
+    .order-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .order-line:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--coffee-dark);
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #D5C8BC;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: #06C755;
+      color: #FFFFFF;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      box-shadow: 0 4px 10px rgba(6, 199, 85, 0.25);
+    }
+
+    .btn-submit:disabled {
+      background: #A5D6B7;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>313 CAFE</h1>
+    <p>現烘精品咖啡豆・雲端即時豆單</p>
+  </header>
+
+  <div class="container">
+    <div class="promo-banner">
+      <span>🎁</span>
+      <span>職人加購禮遇：凡購買任一咖啡豆，加購 HARIO V60 濾紙享每包 <strong>NT$100</strong> 優惠價！</span>
+    </div>
+
+    <div id="loading" class="loading">☕ 正在從雲端同步今日新鮮豆單...</div>
+
+    <div id="menu-container" style="display: none;">
+      <div class="section-title">
+        <span>精選單品咖啡豆</span>
+        <span class="section-sub">每包半磅 (227g)</span>
+      </div>
+      <div id="bean-list"></div>
+
+      <div class="section-title" id="acc-section-title" style="display: none;">
+        <span>手沖濾紙配件</span>
+        <span class="section-sub">搭購咖啡豆享 $100/包</span>
+      </div>
+      <div id="accessory-list"></div>
+    </div>
+  </div>
+
+  <!-- 底部懸浮購物車 -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <div class="cart-summary">
+        <span class="cart-total" id="bar-total">預估小計：NT$0</span>
+        <span class="cart-detail" id="bar-detail">尚未選購商品</span>
+      </div>
+      <button class="btn-checkout" id="btn-open-modal" disabled onclick="openCheckoutModal()">
+        前往結帳
+      </button>
+    </div>
+  </div>
+
+  <!-- 結帳展開表單 -->
+  <div class="modal-overlay" id="checkout-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>確認訂購明細</h2>
+        <button class="btn-close" onclick="closeCheckoutModal()">✕</button>
+      </div>
+
+      <div class="order-preview" id="modal-order-preview"></div>
+
+      <div class="form-group">
+        <label for="customer-info">訂購人姓名／手機 *</label>
+        <input type="text" id="customer-info" placeholder="例如：王小明 / 0912-345-678" required />
+      </div>
+
+      <div class="form-group">
+        <label for="delivery-method">取貨／寄送方式 *</label>
+        <select id="delivery-method" onchange="toggleStoreField()">
+          <option value="店面自取">店面自取</option>
+          <option value="7-11 店到店">7-11 店到店</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="store-group" style="display: none;">
+        <label for="store-name">7-11 取貨門市名稱或店號 *</label>
+        <input type="text" id="store-name" placeholder="例如：石牌門市（或 6 位數店號）" />
+      </div>
+
+      <div class="form-group">
+        <label for="order-note">備註欄</label>
+        <textarea id="order-note" placeholder="如：需要磨粉，請告知沖煮器材"></textarea>
+      </div>
+
+      <button class="btn-submit" id="btn-submit-order" onclick="submitOrderToLine()">
+        送出訂單至 313 CAFE LINE@
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 【已填入完成】313 CAFE LIFF ID 與 GAS 網址
+    // ==========================================
+    const LIFF_ID = "2013148417-mLhl2Afg";
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxBqV4qsHIQr2f34CXVXXAn4Z2eU3w2XlIZ-SbF1JR8qkrnLsx8X6_lKtDNU4CG6jej/exec";
+
+    let catalog = [];
+    let cart = {}; // { id: qty }
+
+    window.onload = async function () {
+      try {
+        if (LIFF_ID) {
+          await liff.init({ liffId: LIFF_ID });
+        }
+      } catch (err) {
+        console.warn("LIFF 初始化提醒（若在一般瀏覽器預覽屬正常現象）:", err);
+      }
+      await fetchMenuFromSheets();
+    };
+
+    async function fetchMenuFromSheets() {
+      const loadingEl = document.getElementById("loading");
+      try {
+        const res = await fetch(GAS_API_URL);
+        const data = await res.json();
+        if (data.status === "success") {
+          catalog = data.items;
+          renderCatalog();
+          loadingEl.style.display = "none";
+          document.getElementById("menu-container").style.display = "block";
+        } else {
+          loadingEl.innerText = "⚠️ 無法載入豆單：" + (data.message || "請稍後再試");
+        }
+      } catch (error) {
+        loadingEl.innerText = "⚠️ 連線異常，請確認網路或 GAS 部署網址是否正確。";
+        console.error(error);
+      }
+    }
+
+    function hasBeanInCart() {
+      return catalog.some(item => item.category === "bean" && (cart[item.id] || 0) > 0);
+    }
+
+    function getEffectivePrice(item, beanSelected) {
+      if (item.category === "accessory" && beanSelected) {
+        return 100;
+      }
+      return item.price;
+    }
+
+    function renderCatalog() {
+      const beanList = document.getElementById("bean-list");
+      const accList = document.getElementById("accessory-list");
+      const accTitle = document.getElementById("acc-section-title");
+      beanList.innerHTML = "";
+      accList.innerHTML = "";
+
+      const beanSelected = hasBeanInCart();
+      let accCount = 0;
+
+      catalog.forEach(item => {
+        const qty = cart[item.id] || 0;
+        const effectivePrice = getEffectivePrice(item, beanSelected);
+        const isDiscounted = (item.category === "accessory" && beanSelected && effectivePrice < item.price);
+
+        const card = document.createElement("div");
+        card.className = "product-card" + (qty > 0 ? " selected" : "");
+
+        const priceHtml = isDiscounted
+          ? `<span class="price">NT$${effectivePrice}</span><span class="price-strike">NT$${item.price}</span><span class="price-unit">/ 包 (加購價)</span>`
+          : `<span class="price">NT$${item.price}</span><span class="price-unit">/ 包</span>`;
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div>
+              <div class="product-name">${item.name}</div>
+              <div class="tags">
+                ${item.origin ? `<span class="tag">${item.origin}</span>` : ""}
+                ${item.process ? `<span class="tag">${item.process}</span>` : ""}
+                ${item.roast ? `<span class="tag">${item.roast}</span>` : ""}
+                ${item.temp ? `<span class="tag temp">🌡️ ${item.temp}</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="flavor-desc">${item.flavor}</div>
+          <div class="card-bottom">
+            <div class="price-box">${priceHtml}</div>
+            <div class="stepper">
+              <button onclick="updateQty('${item.id}', -1)" ${qty === 0 ? "disabled" : ""}>−</button>
+              <span>${qty}</span>
+              <button onclick="updateQty('${item.id}', 1)">+</button>
+            </div>
+          </div>
+        `;
+
+        if (item.category === "accessory") {
+          accList.appendChild(card);
+          accCount++;
+        } else {
+          beanList.appendChild(card);
+        }
+      });
+
+      accTitle.style.display = accCount > 0 ? "flex" : "none";
+      updateCartSummary();
+    }
+
+    function updateQty(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) {
+        delete cart[id];
+      } else {
+        cart[id] = next;
+      }
+      renderCatalog();
+    }
+
+    function calculateCart() {
+      const beanSelected = hasBeanInCart();
+      let totalQty = 0;
+      let totalAmount = 0;
+      let savedAmount = 0;
+      let lines = [];
+
+      catalog.forEach(item => {
+        const qty = cart[item.id] || 0;
+        if (qty > 0) {
+          const unitPrice = getEffectivePrice(item, beanSelected);
+          const sub = unitPrice * qty;
+          totalQty += qty;
+          totalAmount += sub;
+          if (unitPrice < item.price) {
+            savedAmount += (item.price - unitPrice) * qty;
+          }
+          lines.push({
+            name: item.name,
+            roast: item.roast,
+            qty: qty,
+            unitPrice: unitPrice,
+            subtotal: sub,
+            isPromo: unitPrice < item.price
+          });
+        }
+      });
+
+      return { totalQty, totalAmount, savedAmount, lines };
+    }
+
+    function updateCartSummary() {
+      const { totalQty, totalAmount, savedAmount } = calculateCart();
+      document.getElementById("bar-total").innerText = `預估小計：NT$${totalAmount.toLocaleString()}`;
+
+      const detailEl = document.getElementById("bar-detail");
+      if (totalQty === 0) {
+        detailEl.innerHTML = "尚未選購商品";
+        document.getElementById("btn-open-modal").disabled = true;
+      } else {
+        const promoText = savedAmount > 0 ? ` <span class="discount-badge">(加購已省 $${savedAmount})</span>` : "";
+        detailEl.innerHTML = `共 ${totalQty} 項商品${promoText}`;
+        document.getElementById("btn-open-modal").disabled = false;
+      }
+    }
+
+    function openCheckoutModal() {
+      const { totalAmount, savedAmount, lines } = calculateCart();
+      const previewEl = document.getElementById("modal-order-preview");
+
+      let html = lines.map(l => `
+        <div class="order-line">
+          <span>${l.name} × ${l.qty}${l.isPromo ? " (加購優惠)" : ""}</span>
+          <strong>NT$${l.subtotal.toLocaleString()}</strong>
+        </div>
+      `).join("");
+
+      html += `
+        <hr style="border:none;border-top:1px dashed #D5C8BC;margin:8px 0;">
+        <div class="order-line" style="font-size:0.96rem;color:#3E2723;">
+          <strong>商品預估小計${savedAmount > 0 ? ` (含濾紙加購省 $${savedAmount})` : ""}</strong>
+          <strong>NT$${totalAmount.toLocaleString()}</strong>
+        </div>
+      `;
+
+      previewEl.innerHTML = html;
+      document.getElementById("checkout-modal").classList.add("open");
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById("checkout-modal").classList.remove("open");
+    }
+
+    function toggleStoreField() {
+      const method = document.getElementById("delivery-method").value;
+      document.getElementById("store-group").style.display = (method === "7-11 店到店") ? "block" : "none";
+    }
+
+    async function submitOrderToLine() {
+      const customerInfo = document.getElementById("customer-info").value.trim();
+      const deliveryMethod = document.getElementById("delivery-method").value;
+      const storeName = document.getElementById("store-name").value.trim();
+      const note = document.getElementById("order-note").value.trim();
+
+      if (!customerInfo) {
+        alert("請填寫「訂購人姓名／手機」喔！");
+        return;
+      }
+      if (deliveryMethod === "7-11 店到店" && !storeName) {
+        alert("選擇 7-11 店到店時，請填寫「取貨門市名稱或店號」！");
+        return;
+      }
+
+      const { totalAmount, savedAmount, lines } = calculateCart();
+      const itemText = lines.map((l, idx) =>
+        `${idx + 1}. ${l.name} × ${l.qty} ($${l.subtotal}${l.isPromo ? "｜加購優惠" : ""})`
+      ).join("\n");
+
+      const deliveryText = deliveryMethod === "7-11 店到店"
+        ? `7-11 店到店（${storeName}）`
+        : "店面自取";
+
+      const messageText = [
+        "☕ 【313 CAFE 線上訂購單】",
+        "------------------------",
+        `👤 訂購人：${customerInfo}`,
+        `🚚 取貨方式：${deliveryText}`,
+        "",
+        "🛒 訂購明細：",
+        itemText,
+        "",
+        `💰 商品預估小計：NT$${totalAmount.toLocaleString()}${savedAmount > 0 ? `（已享濾紙加購省 $${savedAmount}）` : ""}`,
+        `📝 備註：${note || "無"}`,
+        "------------------------",
+        "（運費與最終金額將由主理人確認後回覆）"
+      ].join("\n");
+
+      const submitBtn = document.getElementById("btn-submit-order");
+      submitBtn.disabled = true;
+      submitBtn.innerText = "訂單傳送中...";
+
+      try {
+        if (typeof liff !== "undefined" && liff.isInClient()) {
+          await liff.sendMessages([{ type: "text", text: messageText }]);
+          alert("✅ 訂單已成功送出至 313 CAFE LINE@！");
+          liff.closeWindow();
+        } else {
+          await navigator.clipboard.writeText(messageText);
+          alert("目前非在 LINE App 內開啟，已為您複製完整訂單內容，請直接貼上傳送給 313 CAFE：\n\n" + messageText);
+          submitBtn.disabled = false;
+          submitBtn.innerText = "送出訂單至 313 CAFE LINE@";
+        }
+      } catch (err) {
+        console.error("傳送失敗:", err);
+        alert("傳送時發生錯誤，請確認已在 LINE Developers 開啟 LIFF 的 chat_message.write 權限。\n\n" + err.message);
+        submitBtn.disabled = false;
+        submitBtn.innerText = "送出訂單至 313 CAFE LINE@";
+      }
+    }
+  </script>
+</body>
+</html>
