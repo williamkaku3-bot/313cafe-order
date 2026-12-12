@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>313 CAFE｜現烘精品豆單・線上訂購</title>
+  <title>313 CAFE｜鮮烘精品咖啡豆・SINCE 2003</title>
   <!-- LINE LIFF SDK -->
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
@@ -56,7 +56,7 @@
     header p {
       font-size: 0.85rem;
       color: #E6D7C8;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.8px;
     }
 
     .promo-banner {
@@ -522,7 +522,7 @@
 
   <header>
     <h1>313 CAFE</h1>
-    <p>現烘精品咖啡豆・雲端即時豆單</p>
+    <p>鮮烘精品咖啡豆・SINCE 2003</p>
   </header>
 
   <div class="container">
@@ -582,7 +582,7 @@
 
       <div class="form-group">
         <label for="delivery-method">取貨／寄送方式 *</label>
-        <select id="delivery-method" onchange="toggleDeliveryFields()">
+        <select id="delivery-method" onchange="updateCheckoutModal()">
           <option value="店面自取">店面自取</option>
           <option value="7-11 店到店">7-11 店到店</option>
         </select>
@@ -857,8 +857,24 @@
     }
 
     function openCheckoutModal() {
-      const { totalAmount, savedAmount, isFreeShipping, lines } = calculateCart();
+      updateCheckoutModal();
+      document.getElementById("checkout-modal").classList.add("open");
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById("checkout-modal").classList.remove("open");
+    }
+
+    function updateCheckoutModal() {
+      const method = document.getElementById("delivery-method").value;
+      const dateGroup = document.getElementById("pickup-date-group");
+      const noticeEl = document.getElementById("delivery-notice");
       const previewEl = document.getElementById("modal-order-preview");
+      const { totalAmount, savedAmount, isFreeShipping, lines } = calculateCart();
+
+      const is711 = (method === "7-11 店到店");
+      const shippingFee = is711 ? (isFreeShipping ? 0 : 40) : 0;
+      const grandTotal = totalAmount + shippingFee;
 
       let html = lines.map(l => `
         <div class="order-line">
@@ -872,30 +888,35 @@
 
       html += `
         <hr style="border:none;border-top:1px dashed #D5C8BC;margin:8px 0;">
-        <div class="order-line" style="font-size:0.96rem;color:#3E2723;">
-          <strong>商品預估小計${savedAmount > 0 ? ` (含濾紙加購省 $${savedAmount})` : ""}</strong>
+        <div class="order-line" style="font-size:0.88rem;color:#5D4037;">
+          <span>商品小計${savedAmount > 0 ? ` (含濾紙加購省 $${savedAmount})` : ""}</span>
           <strong>NT$${totalAmount.toLocaleString()}</strong>
-        </div>
-        <div class="order-line" style="font-size:0.82rem;color:${isFreeShipping ? "#2E7D32" : "#756760"};margin-top:4px;">
-          <span>7-11 店到店運費資格</span>
-          <strong>${isFreeShipping ? "已達咖啡豆任選 2 包免運" : "未滿 2 包（依實際運費計算）"}</strong>
         </div>
       `;
 
+      if (is711) {
+        html += `
+          <div class="order-line" style="font-size:0.86rem;color:${isFreeShipping ? "#2E7D32" : "#C65102"};margin-top:4px;">
+            <span>7-11 到付運費${isFreeShipping ? "（滿 2 包咖啡豆免運）" : "（未滿 2 包咖啡豆）"}</span>
+            <strong>${isFreeShipping ? "NT$0" : "+ NT$40"}</strong>
+          </div>
+          <hr style="border:none;border-top:1px solid #E8DFD5;margin:8px 0;">
+          <div class="order-line" style="font-size:1rem;color:#3E2723;">
+            <strong>訂單預估總金額（含運）</strong>
+            <strong>NT$${grandTotal.toLocaleString()}</strong>
+          </div>
+        `;
+      } else {
+        html += `
+          <hr style="border:none;border-top:1px solid #E8DFD5;margin:8px 0;">
+          <div class="order-line" style="font-size:1rem;color:#3E2723;">
+            <strong>訂單預估總金額</strong>
+            <strong>NT$${totalAmount.toLocaleString()}</strong>
+          </div>
+        `;
+      }
+
       previewEl.innerHTML = html;
-      toggleDeliveryFields();
-      document.getElementById("checkout-modal").classList.add("open");
-    }
-
-    function closeCheckoutModal() {
-      document.getElementById("checkout-modal").classList.remove("open");
-    }
-
-    function toggleDeliveryFields() {
-      const method = document.getElementById("delivery-method").value;
-      const dateGroup = document.getElementById("pickup-date-group");
-      const noticeEl = document.getElementById("delivery-notice");
-      const { isFreeShipping } = calculateCart();
 
       if (method === "店面自取") {
         dateGroup.style.display = "block";
@@ -912,7 +933,7 @@
           noticeEl.innerHTML = "🎉 <strong>已享 7-11 店到店到付免運</strong>（咖啡豆任選滿 2 包）！<br>📦 送出訂單後，將依據訂購品項確認，稍後提供專屬 7-11 下單網址供您填寫取貨門市與收件資料。";
         } else {
           noticeEl.className = "delivery-notice";
-          noticeEl.innerHTML = "💡 <strong>免運小提醒：</strong>咖啡豆任選 2 包即享 7-11 店到店到付免運（目前未滿 2 包，運費將依 7-11 賣場標準計算）。<br>📦 送出訂單後，將依據訂購品項確認，稍後提供專屬 7-11 下單網址。";
+          noticeEl.innerHTML = "💡 <strong>運費說明：</strong>未滿 2 包咖啡豆，7-11 店到店到付運費為 <strong>NT$40</strong>（咖啡豆任選 2 包即享免運）。<br>📦 送出訂單後，將依據訂購品項確認，稍後提供專屬 7-11 下單網址。";
         }
       }
     }
@@ -934,22 +955,33 @@
       }
 
       const { totalAmount, savedAmount, isFreeShipping, lines } = calculateCart();
+      const is711 = (deliveryMethod === "7-11 店到店");
+      const shippingFee = is711 ? (isFreeShipping ? 0 : 40) : 0;
+      const grandTotal = totalAmount + shippingFee;
+
       const itemText = lines.map((l, idx) => {
         const subTag = l.breakdown ? `｜${l.breakdown}` : "";
         return `${idx + 1}. ${l.name} × ${l.qty} ($${l.subtotal}${subTag})`;
       }).join("\n");
 
       let deliveryText = "";
+      let amountSummaryText = "";
       let footerNote = "";
 
-      if (deliveryMethod === "7-11 店到店") {
+      if (is711) {
         const shipStatus = isFreeShipping
           ? "享咖啡豆任選2包到付免運"
-          : "未滿2包咖啡豆（運費依賣場計算）";
+          : "未滿2包咖啡豆，到付運費 NT$40";
         deliveryText = `7-11 店到店（${shipStatus}｜稍後依據訂購品項提供 7-11 下單網址）`;
+        amountSummaryText = [
+          `📦 商品小計：NT$${totalAmount.toLocaleString()}${savedAmount > 0 ? `（已享濾紙加購省 $${savedAmount}）` : ""}`,
+          `🚚 7-11 到付運費：${isFreeShipping ? "NT$0（免運）" : "NT$40"}`,
+          `💰 訂單預估總金額：NT$${grandTotal.toLocaleString()}`
+        ].join("\n");
         footerNote = "※ 訂單需經確認方始進行（確認訂購品項後，將提供專屬 7-11 下單網址填寫取貨門市與收件資料）。";
       } else {
         deliveryText = `店面自取（預計自取日：${pickupDate}）\n📍 地點：台北市基隆路二段19-1號（捷運信義線 101大樓站／週一~週五 08:00~16:00）`;
+        amountSummaryText = `💰 商品預估總金額：NT$${totalAmount.toLocaleString()}${savedAmount > 0 ? `（已享濾紙加購省 $${savedAmount}）` : ""}`;
         footerNote = "待確認，稍後傳 LINE 付款網址；為保留您的訂購品項，請於收到網址後 12 小時內完成付款（逾期將自動釋出庫存），付款後請告知，謝謝。";
       }
 
@@ -962,7 +994,7 @@
         "🛒 訂購明細：",
         itemText,
         "",
-        `💰 商品預估小計：NT$${totalAmount.toLocaleString()}${savedAmount > 0 ? `（已享濾紙加購省 $${savedAmount}）` : ""}`,
+        amountSummaryText,
         `📝 備註：${note || "無"}`,
         "------------------------",
         footerNote
