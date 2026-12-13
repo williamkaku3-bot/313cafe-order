@@ -919,56 +919,64 @@
         <button class="btn-close" onclick="closeCheckoutModal()">✕</button>
       </div>
 
-      <div class="order-preview" id="modal-order-preview"></div>
+      <div id="checkout-form-body">
+        <div class="order-preview" id="modal-order-preview"></div>
 
-      <!-- 🎂 LINE@ 會員當月壽星禮遇區 -->
-      <div class="birthday-card" id="birthday-section"></div>
+        <!-- 🎂 LINE@ 會員當月壽星禮遇區 -->
+        <div class="birthday-card" id="birthday-section"></div>
 
-      <div class="form-group">
-        <label for="customer-info" id="customer-label">訂購人姓名／手機 <span class="required-tag">*（必填）</span></label>
-        <input type="text" id="customer-info" placeholder="例如：王小明 / 0912-345-678" />
-        <span class="field-hint" id="customer-hint">※ 非透過 LINE@ App 內訂購，請務必填寫姓名與聯絡手機以便確認需求。</span>
+        <div class="form-group">
+          <label for="customer-info" id="customer-label">訂購人姓名／手機 <span class="required-tag">*（必填）</span></label>
+          <input type="text" id="customer-info" placeholder="例如：王小明 / 0912-345-678" />
+          <span class="field-hint" id="customer-hint">※ 非透過 LINE@ App 內送出，請務必填寫姓名與聯絡手機以便確認需求。</span>
+        </div>
+
+        <div class="form-group">
+          <label for="delivery-method">取貨／寄送方式 *</label>
+          <select id="delivery-method" onchange="updateCheckoutModal()">
+            <option value="店面自取">店面自取</option>
+            <option value="7-11 店到店">7-11 店到店</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="pickup-date-group">
+          <label for="pickup-date">預計自取日期（首選單日）*</label>
+          <select id="pickup-date" onchange="updateCheckoutModal()">
+            <option value="">請選擇預計自取營業日...</option>
+          </select>
+          <span class="field-hint">※ 已自動排除週六、週日及國定／店休日（限週一～週五 08:00～16:00 自取；如須其他日期，請選「其他日期」並於下方備註欄說明）。</span>
+        </div>
+
+        <div class="delivery-notice" id="delivery-notice"></div>
+
+        <div class="form-group">
+          <label for="order-note">備註欄</label>
+          <textarea id="order-note" placeholder="如：其他自取日期說明、或7-11寄送如需代客磨粉請填寫沖煮器材（須預付）"></textarea>
+        </div>
+
+        <div class="submit-disclaimer">
+          ※ 送出後，所有需求皆需經確認方始進行（不代表即時成立）。<br>
+          ※ 優惠資格以「實際取貨／寄出日」為準，改期跨月恕不適用；壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。
+        </div>
+
+        <button class="btn-submit" id="btn-submit-order" onclick="submitOrderToLine()">
+          送出需求給 313 CAFE 確認
+        </button>
       </div>
 
-      <div class="form-group">
-        <label for="delivery-method">取貨／寄送方式 *</label>
-        <select id="delivery-method" onchange="updateCheckoutModal()">
-          <option value="店面自取">店面自取</option>
-          <option value="7-11 店到店">7-11 店到店</option>
-        </select>
-      </div>
-
-      <div class="form-group" id="pickup-date-group">
-        <label for="pickup-date">預計自取日期（首選單日）*</label>
-        <select id="pickup-date" onchange="updateCheckoutModal()">
-          <option value="">請選擇預計自取營業日...</option>
-        </select>
-        <span class="field-hint">※ 已自動排除週六、週日及國定／店休日（限週一～週五 08:00～16:00 自取；如須其他日期，請選「其他日期」並於下方備註欄說明）。</span>
-      </div>
-
-      <div class="delivery-notice" id="delivery-notice"></div>
-
-      <div class="form-group">
-        <label for="order-note">備註欄</label>
-        <textarea id="order-note" placeholder="如：其他自取日期說明、或7-11寄送如需代客磨粉請填寫沖煮器材（須預付）"></textarea>
-      </div>
-
-      <div class="submit-disclaimer">
-        ※ 送出後，所有需求皆需經確認方始進行（不代表即時成立）。<br>
-        ※ 優惠資格以「實際取貨／寄出日」為準，改期跨月恕不適用；壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。
-      </div>
-
-      <button class="btn-submit" id="btn-submit-order" onclick="submitOrderToLine()">
-        送出需求給 313 CAFE 確認
-      </button>
-
-      <div class="external-fallback-box" id="external-fallback-box">
-        ✅ <strong>需求明細已留存並自動複製到剪貼簿！</strong><br>
-        正為您開啟 313 CAFE LINE@（@ily7099d）；若未自動帶入文字或未跳轉，請開啟 LINE 進入 <strong>313 CAFE</strong> 對話框直接「貼上並傳送」即可。
-        <div>
-          <button type="button" class="btn-copy-manual" onclick="copyLastOrderText()">📋 再次複製需求明細</button>
+      <div class="receipt-view" id="receipt-view">
+        <div class="receipt-title" id="receipt-title">✅ 需求明細已留存</div>
+        <div class="receipt-sub" id="receipt-sub">
+          已為您自動複製完整需求明細。請點下方按鈕前往 <strong>313 CAFE LINE@（@ily7099d）</strong> 聊天室直接貼上傳送（需經確認方始進行）。
+        </div>
+        <pre class="receipt-pre" id="receipt-pre"></pre>
+        <div class="receipt-actions">
+          <button type="button" class="btn-receipt-copy" onclick="copyLastOrderText()">📋 複製明細</button>
+          <a class="btn-receipt-line" href="https://line.me/R/ti/p/@ily7099d" target="_blank" rel="noopener noreferrer">💬 開啟 313 CAFE LINE@</a>
         </div>
       </div>
+
+
     </div>
   </div>
 
@@ -1711,8 +1719,15 @@
     }
 
     function openCheckoutModal() {
-      const fbBox = document.getElementById("external-fallback-box");
-      if (fbBox) fbBox.classList.remove("show");
+      const formBody = document.getElementById("checkout-form-body");
+      const receiptView = document.getElementById("receipt-view");
+      const submitBtn = document.getElementById("btn-submit-order");
+      if (formBody) formBody.style.display = "block";
+      if (receiptView) receiptView.classList.remove("show");
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerText = "送出需求給 313 CAFE 確認";
+      }
       updateCustomerFieldRequirement();
       updateCheckoutModal();
       document.getElementById("checkout-modal").classList.add("open");
@@ -1724,12 +1739,34 @@
         await navigator.clipboard.writeText(lastGeneratedMessage);
         alert("📋 已複製需求明細！請至 313 CAFE LINE@（@ily7099d）對話框貼上傳送。");
       } catch (e) {
-        alert("請長按或全選複製明細至 LINE@ 傳送。");
+        alert("請長按或全選複製下方確認單文字至 LINE@ 傳送。");
       }
     }
 
     function closeCheckoutModal() {
       document.getElementById("checkout-modal").classList.remove("open");
+    }
+
+    function showReceiptFallback(messageText, reasonText) {
+      lastGeneratedMessage = messageText;
+      const formBody = document.getElementById("checkout-form-body");
+      const receiptView = document.getElementById("receipt-view");
+      const receiptTitle = document.getElementById("receipt-title");
+      const receiptSub = document.getElementById("receipt-sub");
+      const receiptPre = document.getElementById("receipt-pre");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(messageText).catch(() => {});
+      }
+
+      if (receiptTitle) receiptTitle.innerText = "✅ 需求明細已留存";
+      if (receiptSub) {
+        receiptSub.innerHTML = reasonText ||
+          '已為您自動複製完整需求明細。請點下方按鈕開啟 <strong>313 CAFE LINE@（@ily7099d）</strong> 聊天室直接貼上傳送（需經確認方始進行）。';
+      }
+      if (receiptPre) receiptPre.innerText = messageText;
+      if (formBody) formBody.style.display = "none";
+      if (receiptView) receiptView.classList.add("show");
     }
 
     function updateCheckoutModal() {
@@ -2024,23 +2061,24 @@
           alert("📩 需求已送出至 313 CAFE LINE@！請靜候確認後始進行（不代表即時成立）。");
           liff.closeWindow();
         } else {
-          // 外部瀏覽器：先儲存並寫入剪貼簿，顯示下方提示區塊後直接嘗試跳轉 LINE@，不再跳 alert 阻斷流程
+          // 外部瀏覽器／電腦版：自動複製明細 + 新分頁開啟 313 CAFE LINE@ 聊天室 + 顯示完整確認單
           lastGeneratedMessage = messageText;
           if (navigator.clipboard && navigator.clipboard.writeText) {
             try { await navigator.clipboard.writeText(messageText); } catch (e) {}
           }
-          const fbBox = document.getElementById("external-fallback-box");
-          if (fbBox) fbBox.classList.add("show");
-          const oaUrl = `https://line.me/R/oaMessage/${encodeURIComponent(LINE_OA_ID)}/?${encodeURIComponent(messageText)}`;
-          window.location.href = oaUrl;
-          submitBtn.disabled = false;
-          submitBtn.innerText = "送出需求給 313 CAFE 確認";
+          const chatUrl = `https://line.me/R/ti/p/${encodeURIComponent(LINE_OA_ID)}`;
+          window.open(chatUrl, "_blank", "noopener,noreferrer");
+          showReceiptFallback(
+            messageText,
+            '已為您自動複製完整需求明細並嘗試開啟 <strong>313 CAFE LINE@（@ily7099d）</strong>。若未自動跳出聊天室，請點下方「開啟 313 CAFE LINE@」後直接「貼上傳送」即可（需經確認方始進行）。'
+          );
         }
       } catch (err) {
-        console.error("傳送失敗:", err);
-        alert("傳送時發生錯誤，請確認已在 LINE Developers 開啟 LIFF 的 chat_message.write 權限，或點擊上方「聯繫 LINE@ 客服」直接傳送。\n\n" + err.message);
-        submitBtn.disabled = false;
-        submitBtn.innerText = "送出需求給 313 CAFE 確認";
+        console.warn("LIFF 直接傳送未完成，切換至一鍵複製救援模式:", err);
+        showReceiptFallback(
+          messageText,
+          'LINE 內建直接傳送未完成，已為您自動複製完整需求明細！請點下方「開啟 313 CAFE LINE@」進入聊天室直接「貼上傳送」（需經確認方始進行）。'
+        );
       }
     }
   </script>
