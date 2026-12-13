@@ -126,11 +126,55 @@
       padding: 8px 16px;
     }
 
+    /* 烘焙度快速篩選列 */
+    .roast-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 14px 0 6px;
+    }
+
+    .roast-chip {
+      border: 1px solid #D8C9BA;
+      background-color: #FFFFFF;
+      color: var(--coffee-primary);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .roast-chip:hover {
+      border-color: var(--coffee-accent);
+      background-color: #FFF9F2;
+    }
+
+    .roast-chip.active {
+      background-color: var(--coffee-dark);
+      color: #FFFDF9;
+      border-color: var(--coffee-dark);
+      box-shadow: 0 2px 6px rgba(62, 39, 35, 0.18);
+    }
+
+    .empty-filter-msg {
+      text-align: center;
+      padding: 28px 16px;
+      background-color: #FFFFFF;
+      border: 1px dashed var(--border-light);
+      border-radius: 14px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
     .section-title {
       font-size: 1rem;
       font-weight: 700;
       color: var(--coffee-dark);
-      margin: 16px 0 10px;
+      margin: 12px 0 10px;
       padding-left: 10px;
       border-left: 4px solid var(--coffee-accent);
       display: flex;
@@ -783,7 +827,7 @@
       </div>
       <div class="promo-row">
         <span>🎂</span>
-        <span>會員生日禮：限加入 <strong>LINE@ 本人訂購</strong>，<strong>取貨／寄出日須於國曆生日當月內</strong>（限本人、當月得不限次數），<strong>單筆咖啡豆滿 NT$1,500</strong>（不含配件與運費）享好禮 2 選 1（<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>，多買多送；壽星禮數量有限，本店保留活動逕行更改、取消、核定之權利）！</span>
+        <span>會員生日禮：國曆生日當月壽星，<strong>單筆咖啡豆滿 NT$1,500</strong>（不含配件與運費），享好禮 2 選 1（<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>，多買多送）！限加入 <strong>LINE@ 本人訂購</strong>，且<strong>取貨／寄出日須於國曆生日當月內</strong>（限本人、當月得不限次數；壽星禮數量有限，本店保留活動逕行更改、取消、核定之權利）。</span>
       </div>
     </div>
 
@@ -800,9 +844,17 @@
     <div id="loading" class="loading">☕ 正在從雲端同步今日新鮮豆單...</div>
 
     <div id="menu-container" style="display: none;">
+      <!-- 烘焙度快速篩選列 -->
+      <div class="roast-filter-bar" id="roast-filter-bar">
+        <button type="button" class="roast-chip active" data-roast="all" onclick="setRoastFilter('all')">全部品項</button>
+        <button type="button" class="roast-chip" data-roast="light" onclick="setRoastFilter('light')">淺焙／花果酸甜</button>
+        <button type="button" class="roast-chip" data-roast="medium" onclick="setRoastFilter('medium')">中焙／平衡甜潤</button>
+        <button type="button" class="roast-chip" data-roast="dark" onclick="setRoastFilter('dark')">中深焙／醇厚苦甘</button>
+      </div>
+
       <div class="section-title">
         <span>精選單品咖啡豆</span>
-        <span class="section-sub">(225g/包)</span>
+        <span class="section-sub" id="bean-count-sub">(225g/包)</span>
       </div>
       <div id="bean-list"></div>
 
@@ -821,7 +873,7 @@
         <span class="cart-detail" id="bar-detail">尚未選購商品</span>
       </div>
       <button class="btn-checkout" id="btn-open-modal" disabled onclick="openCheckoutModal()">
-        前往結帳
+        送出確認
       </button>
     </div>
   </div>
@@ -829,7 +881,7 @@
   <div class="modal-overlay" id="checkout-modal">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h2>確認訂購明細</h2>
+        <h2>預估明細與送出確認</h2>
         <button class="btn-close" onclick="closeCheckoutModal()">✕</button>
       </div>
 
@@ -841,7 +893,7 @@
       <div class="form-group">
         <label for="customer-info" id="customer-label">訂購人姓名／手機 <span class="required-tag">*（必填）</span></label>
         <input type="text" id="customer-info" placeholder="例如：王小明 / 0912-345-678" />
-        <span class="field-hint" id="customer-hint">※ 非透過 LINE@ App 內訂購，請務必填寫姓名與聯絡手機以便確認訂單。</span>
+        <span class="field-hint" id="customer-hint">※ 非透過 LINE@ App 內訂購，請務必填寫姓名與聯絡手機以便確認需求。</span>
       </div>
 
       <div class="form-group">
@@ -868,12 +920,12 @@
       </div>
 
       <div class="submit-disclaimer">
-        ※ 送出後，所有訂單皆需經確認方始進行（不代表即時成立）。<br>
+        ※ 送出後，所有需求皆需經確認方始進行（不代表即時成立）。<br>
         ※ 優惠資格以「實際取貨／寄出日」為準，改期跨月恕不適用；壽星禮限本人國曆生日當月使用，本店保留接單與活動最終核定權利。
       </div>
 
       <button class="btn-submit" id="btn-submit-order" onclick="submitOrderToLine()">
-        送出訂單至 313 CAFE LINE@
+        送出需求給 313 CAFE 確認
       </button>
     </div>
   </div>
@@ -907,6 +959,7 @@
     let lineDisplayName = "";
     let lineUserId = "";
     let customHolidays = [];
+    let selectedRoastFilter = "all"; // 'all' | 'light' | 'medium' | 'dark'
 
     // 生日禮狀態（支援 4 款濾紙 + 現金折抵 $100）
     let bdayClaimed = false;
@@ -926,6 +979,32 @@
       { key: "fan_103", title: "扇形濾紙 L 號 (103)", sub: "2~4人份（包）" }
     ];
 
+    function setRoastFilter(filterKey) {
+      selectedRoastFilter = filterKey;
+      document.querySelectorAll(".roast-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-roast") === filterKey);
+      });
+      renderCatalog();
+    }
+
+    function matchesRoastFilter(item, filterKey) {
+      if (filterKey === "all") return true;
+      const r = String(item.roast || "").trim();
+      if (filterKey === "light") {
+        // 淺焙／花果酸甜：含「淺」（涵蓋 淺、淺+、淺++烘焙）
+        return r.includes("淺");
+      }
+      if (filterKey === "dark") {
+        // 中深焙／醇厚苦甘：不含「淺」，且含「深」或「++」（涵蓋 中深烘焙、中++烘焙、深烘焙）
+        return !r.includes("淺") && (r.includes("深") || r.includes("++"));
+      }
+      if (filterKey === "medium") {
+        // 中焙／平衡甜潤：純「中焙／中+烘焙」（不含淺、深與 ++）
+        return r.includes("中") && !r.includes("淺") && !r.includes("深") && !r.includes("++");
+      }
+      return true;
+    }
+
     function isInsideLineClient() {
       return (typeof liff !== "undefined" && typeof liff.isInClient === "function" && liff.isInClient());
     }
@@ -940,11 +1019,11 @@
       if (isInsideLineClient()) {
         labelEl.innerHTML = '訂購人稱呼／手機 <span class="optional-tag">（選填）</span>';
         inputEl.placeholder = "例如：王小明 / 0912-345-678（不填亦可直接送出）";
-        hintEl.innerText = "※ 透過 LINE@ 訂購可直接聯繫；若方便自取核對或物流通知，歡迎留下稱呼與手機。";
+        hintEl.innerText = "※ 透過 LINE@ 提出需求可直接聯繫；若方便自取核對或物流通知，歡迎留下稱呼與手機。";
       } else {
         labelEl.innerHTML = '訂購人姓名／手機 <span class="required-tag">*（必填）</span>';
         inputEl.placeholder = "請填寫姓名與手機（例如：王小明 / 0912-345-678）";
-        hintEl.innerText = "※ 非透過 LINE@ App 內訂購，請務必填寫姓名與聯絡手機以便確認訂單。";
+        hintEl.innerText = "※ 非透過 LINE@ App 內送出，請務必填寫姓名與聯絡手機以便確認需求。";
       }
     }
 
@@ -1135,10 +1214,12 @@
       const beanList = document.getElementById("bean-list");
       const accList = document.getElementById("accessory-list");
       const accTitle = document.getElementById("acc-section-title");
+      const beanCountSub = document.getElementById("bean-count-sub");
       beanList.innerHTML = "";
       accList.innerHTML = "";
 
       const beanSelected = hasBeanInCart();
+      let visibleBeanCount = 0;
       let accCount = 0;
 
       catalog.forEach(item => {
@@ -1154,6 +1235,12 @@
         }
 
         const isAccessory = (item.category === "accessory");
+
+        // 咖啡豆依照烘焙度篩選列過濾（已選購進購物車的品項不受切換影響，依然保留在購物車內）
+        if (!isAccessory && !matchesRoastFilter(item, selectedRoastFilter)) {
+          return;
+        }
+
         const promoPrice = isAccessory ? getAccessoryPromoPrice(item) : item.price;
         const isDiscounted = (isAccessory && beanSelected && promoPrice < item.price);
 
@@ -1221,8 +1308,17 @@
           accCount++;
         } else {
           beanList.appendChild(card);
+          visibleBeanCount++;
         }
       });
+
+      if (beanCountSub) {
+        beanCountSub.innerText = `(225g/包｜共 ${visibleBeanCount} 款)`;
+      }
+
+      if (visibleBeanCount === 0) {
+        beanList.innerHTML = `<div class="empty-filter-msg">目前此烘焙度暫無上架豆款，歡迎切換其他烘焙度瀏覽 ☕</div>`;
+      }
 
       accTitle.style.display = accCount > 0 ? "flex" : "none";
       updateCartSummary();
@@ -1458,7 +1554,7 @@
             <span class="birthday-badge">限加入 LINE@ 本人訂購</span>
           </div>
           <div class="birthday-desc">
-            限加入 <strong>LINE@（@ily7099d）本人訂購</strong>，<strong>取貨／寄出日須於國曆生日當月內</strong>（限本人、當月得不限次數），<strong>單筆咖啡豆滿 NT$1,500</strong>（不含配件與運費）享好禮 2 選 1（<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>，多買多送；壽星禮數量有限，本店保留活動逕行更改、取消、核定之權利）。<br>
+            國曆生日當月壽星，<strong>單筆咖啡豆滿 NT$1,500</strong>（不含配件與運費），享好禮 2 選 1（<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>，多買多送）！限加入 <strong>LINE@（@ily7099d）本人訂購</strong>，且<strong>取貨／寄出日須於國曆生日當月內</strong>（限本人、當月得不限次數；壽星禮數量有限，本店保留活動逕行更改、取消、核定之權利）。<br>
             <span style="color:#8D3B18;">※ 目前為外部網頁瀏覽器，須加入並從 LINE@ 內開啟豆單方可申請與記錄會員權益。</span>
             <div>
               <a class="btn-open-line-oa" href="${LINE_OA_URL}" target="_blank" rel="noopener noreferrer">加入 313 CAFE LINE@</a>
@@ -1477,7 +1573,7 @@
             <span class="birthday-badge">單筆咖啡豆滿 $1,500</span>
           </div>
           <div class="birthday-desc">
-            <strong>取貨／寄出日須於國曆生日當月內</strong>（限本人、當月得不限次數），<strong>單筆咖啡豆滿 NT$1,500</strong>（不含配件與運費）享好禮 2 選 1：<strong>贈指定濾紙 1 包</strong>（V60 01/02型、扇形 S/L號）或 <strong>現折 NT$100</strong>（多買多送；壽星禮數量有限，本店保留活動逕行更改、取消、核定之權利）。<br>
+            國曆生日當月壽星，<strong>單筆咖啡豆滿 NT$1,500</strong>（不含配件與運費），享好禮 2 選 1（<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>，多買多送）！限加入 <strong>LINE@ 本人訂購</strong>，且<strong>取貨／寄出日須於國曆生日當月內</strong>（限本人、當月得不限次數；壽星禮數量有限，本店保留活動逕行更改、取消、核定之權利）。<br>
             <span style="color:#8D3B18;font-weight:600;">💡 目前單筆咖啡豆金額 NT$${beanAmount.toLocaleString()}，再加購 NT$${shortfall.toLocaleString()} 咖啡豆即可解鎖 1 份生日好禮！</span>
           </div>
         `;
@@ -1552,7 +1648,7 @@
           <span class="birthday-badge">已達標・可享 ${quota} 份</span>
         </div>
         <div class="birthday-desc">
-          單筆咖啡豆已達 <strong>NT$${beanAmount.toLocaleString()}</strong>，享好禮 2 選 1 共 <strong>${quota} 份</strong>（贈指定濾紙 1 包 或 現折 NT$100，<strong>取貨／寄出日須於國曆生日當月內</strong>，限本人、當月得不限次數）。
+          國曆生日當月壽星，單筆咖啡豆已達 <strong>NT$${beanAmount.toLocaleString()}</strong>，享好禮 2 選 1 共 <strong>${quota} 份</strong>（<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>，多買多送）！限加入 <strong>LINE@ 本人訂購</strong>，且<strong>取貨／寄出日須於國曆生日當月內</strong>（限本人、當月得不限次數）。
         </div>
         <label class="birthday-check-row">
           <input type="checkbox" ${bdayClaimed ? "checked" : ""} onchange="toggleBirthdayClaim(this.checked)" />
@@ -1642,7 +1738,7 @@
           </div>
           <hr style="border:none;border-top:1px solid #E8DFD5;margin:8px 0;">
           <div class="order-line" style="font-size:1rem;color:#3E2723;">
-            <strong>訂單預估總金額（含運）</strong>
+            <strong>需求預估總金額（含運）</strong>
             <strong>NT$${grandTotal.toLocaleString()}</strong>
           </div>
         `;
@@ -1650,7 +1746,7 @@
         html += `
           <hr style="border:none;border-top:1px solid #E8DFD5;margin:8px 0;">
           <div class="order-line" style="font-size:1rem;color:#3E2723;">
-            <strong>訂單預估總金額</strong>
+            <strong>需求預估總金額</strong>
             <strong>NT$${grandTotal.toLocaleString()}</strong>
           </div>
         `;
@@ -1665,7 +1761,7 @@
           "🫘 <strong>出貨說明：</strong>預設原豆出貨（保留最佳鮮度）；如需代客磨粉，自取時再請告知沖煮器具。",
           "📍 <strong>自取地點：</strong>台北市基隆路二段19-1號（捷運信義線 101大樓站2號出口）",
           "🕒 <strong>營業時間：</strong>週一~週五 08:00~16:00",
-          "💳 <strong>付款與取貨說明：</strong>待確認，訂單確認後為您保留品項，請於預約自取日現場付款取貨即可（若改期致跨月取貨，當月生日禮資格自動失效）。"
+          "💳 <strong>付款與取貨說明：</strong>待確認，需求確認後為您保留品項，請於預約自取日現場付款取貨即可（若改期致跨月取貨，當月生日禮資格自動失效）。"
         ].join("<br>");
       } else {
         dateGroup.style.display = "none";
@@ -1674,20 +1770,20 @@
           noticeEl.innerHTML = [
             "🫘 <strong>出貨說明：</strong>預設原豆出貨（保留最佳鮮度）；如需代客磨粉，須完成預付後始進行研磨，請於備註欄告知沖煮器材。",
             "🎉 <strong>運費說明：</strong>已享 7-11 店到店免運（單筆咖啡豆任選滿 2 包）！",
-            "📦 送出訂單後，將依據訂購品項確認並提供專屬 7-11 下單網址（請於開立後 24 小時內完成下單，逾期自動取消不保留庫存與優惠）。"
+            "📦 送出需求後，將依據品項確認並提供專屬 7-11 下單網址（請於開立後 24 小時內完成下單，逾期自動取消不保留庫存與優惠）。"
           ].join("<br>");
         } else {
           noticeEl.className = "delivery-notice";
           noticeEl.innerHTML = [
             "🫘 <strong>出貨說明：</strong>預設原豆出貨（保留最佳鮮度）；如需代客磨粉，須完成預付後始進行研磨，請於備註欄告知沖煮器材。",
             "💡 <strong>運費說明：</strong>未滿 2 包咖啡豆，7-11 店到店運費為 <strong>NT$40</strong>（單筆咖啡豆任選 2 包即享免運，回上一頁加選）。",
-            "📦 送出訂單後，將依據訂購品項確認並提供專屬 7-11 下單網址（請於開立後 24 小時內完成下單，逾期自動取消不保留庫存與優惠）。"
+            "📦 送出需求後，將依據品項確認並提供專屬 7-11 下單網址（請於開立後 24 小時內完成下單，逾期自動取消不保留庫存與優惠）。"
           ].join("<br>");
         }
       }
     }
 
-    // 非同步備份訂單至 Google 試算表「訂單紀錄」工作表（不阻擋主流程）
+    // 非同步備份需求至 Google 試算表「訂單紀錄」工作表（不阻擋主流程）
     async function backupOrderToSheets(payload) {
       try {
         await fetch(GAS_API_URL, {
@@ -1697,7 +1793,7 @@
           body: JSON.stringify(payload)
         });
       } catch (e) {
-        console.warn("雲端訂單備份提醒:", e);
+        console.warn("雲端紀錄備份提醒:", e);
       }
     }
 
@@ -1705,14 +1801,14 @@
       const inLine = isInsideLineClient();
       const customerInput = document.getElementById("customer-info").value.trim();
 
-      // 非透過 LINE@ App 內訂購時，強制檢查姓名與手機必填
+      // 非透過 LINE@ App 內送出時，強制檢查姓名與手機必填
       if (!inLine && !customerInput) {
-        alert("非透過 LINE@ App 內訂購，請務必填寫「訂購人姓名／手機」喔！");
+        alert("非透過 LINE@ App 內送出，請務必填寫「訂購人姓名／手機」喔！");
         document.getElementById("customer-info").focus();
         return;
       }
 
-      const customerDisplay = customerInput || lineDisplayName || "LINE 訂購貴賓";
+      const customerDisplay = customerInput || lineDisplayName || "LINE 洽詢貴賓";
       const deliveryMethod = document.getElementById("delivery-method").value;
       const pickupDate = document.getElementById("pickup-date").value;
       const note = document.getElementById("order-note").value.trim();
@@ -1782,7 +1878,7 @@
         }
 
         const giftDetailStr = giftParts.join(" ＋ ");
-        birthdaySummaryForMsg = `🎂 會員生日禮（國曆生日：${cleanBday}｜單筆咖啡豆滿額 $${beanAmount.toLocaleString()}）：${giftDetailStr}\n（限加入 LINE@ 本人訂購、限本人、當月得不限次數、取貨／寄出日須於國曆生日當月內；壽星禮數量有限，本店保留活動逕行更改、取消、核定之權利）`;
+        birthdaySummaryForMsg = `🎂 會員生日禮（國曆生日：${cleanBday}｜單筆咖啡豆滿額 $${beanAmount.toLocaleString()}）：${giftDetailStr}\n（限加入 LINE@ 本人訂購，且取貨／寄出日須於國曆生日當月內，限本人、當月得不限次數；壽星禮數量有限，本店保留活動逕行更改、取消、核定之權利）`;
         birthdayRecordForSheet = `國曆壽星(${cleanBday})：${giftDetailStr}`;
       }
 
@@ -1810,21 +1906,21 @@
           : "未滿2包咖啡豆，運費 NT$40";
         deliveryText = `7-11 店到店（${shipStatus}｜確認後提供專屬 7-11 下單網址，請於 24 小時內完成下單）`;
         amountLines.push(`🚚 7-11 運費：${isFreeShipping ? "NT$0（免運）" : "NT$40"}`);
-        amountLines.push(`💰 訂單預估總金額：NT$${grandTotal.toLocaleString()}`);
-        footerNote = "※ 所有訂單皆需經確認方始進行（不代表即時成立）。預設原豆出貨；如需代客磨粉須完成預付後始進行研磨。優惠資格以實際寄出日為準，本店保留接單與活動最終核定之權利。";
+        amountLines.push(`💰 需求預估總金額：NT$${grandTotal.toLocaleString()}`);
+        footerNote = "※ 送出後，所有需求皆需經確認方始進行（不代表即時成立）。預設原豆出貨；如需代客磨粉須完成預付後始進行研磨。優惠資格以實際寄出日為準，本店保留接單與活動最終核定之權利。";
       } else {
         deliveryText = `店面自取（預計自取日：${pickupDate}）\n📍 地點：台北市基隆路二段19-1號（捷運信義線 101大樓站2號出口／週一~週五 08:00~16:00）`;
-        amountLines.push(`💰 訂單預估總金額：NT$${grandTotal.toLocaleString()}`);
-        footerNote = "※ 所有訂單皆需經確認方始進行（不代表即時成立）。預設原豆出貨；如需代客磨粉，自取時再請告知沖煮器具，現場付款取貨即可。優惠資格以實際取貨日為準（改期跨月恕不適用），本店保留接單與活動最終核定之權利。";
+        amountLines.push(`💰 需求預估總金額：NT$${grandTotal.toLocaleString()}`);
+        footerNote = "※ 送出後，所有需求皆需經確認方始進行（不代表即時成立）。預設原豆出貨；如需代客磨粉，自取時再請告知沖煮器具，現場付款取貨即可。優惠資格以實際取貨日為準（改期跨月恕不適用），本店保留接單與活動最終核定之權利。";
       }
 
       const msgBlocks = [
-        "☕ 【313 CAFE 線上訂購單】",
+        "☕ 【313 CAFE 線上需求確認單（待確認）】",
         "------------------------",
         `👤 訂購人：${customerDisplay}`,
         `🚚 取貨方式：${deliveryText}`,
         "",
-        "🛒 訂購明細（原豆）：",
+        "🛒 需求明細（原豆）：",
         itemText
       ];
 
@@ -1843,7 +1939,7 @@
 
       const submitBtn = document.getElementById("btn-submit-order");
       submitBtn.disabled = true;
-      submitBtn.innerText = "訂單傳送中...";
+      submitBtn.innerText = "需求傳送中...";
 
       // 同步寫入 Google 試算表「訂單紀錄」（含 LINE UserID 與生日禮明細供會員權益控管）
       await backupOrderToSheets({
@@ -1861,24 +1957,24 @@
       try {
         if (inLine) {
           await liff.sendMessages([{ type: "text", text: messageText }]);
-          alert("✅ 訂單已成功送出至 313 CAFE LINE@！（訂單需經確認後始進行）");
+          alert("📩 需求已送出至 313 CAFE LINE@！請靜候確認後始進行（不代表即時成立）。");
           liff.closeWindow();
         } else {
-          // 外部瀏覽器：先複製剪貼簿備份，再跳轉喚醒 LINE@ (@ily7099d) 並自動帶入訂單文字
+          // 外部瀏覽器：先複製剪貼簿備份，再跳轉喚醒 LINE@ (@ily7099d) 並自動帶入需求文字
           if (navigator.clipboard && navigator.clipboard.writeText) {
             try { await navigator.clipboard.writeText(messageText); } catch (e) {}
           }
           const oaUrl = `https://line.me/R/oaMessage/${encodeURIComponent(LINE_OA_ID)}/?${encodeURIComponent(messageText)}`;
-          alert("✅ 訂單已留存！接下來將為您開啟 313 CAFE LINE@（@ily7099d）並自動帶入訂購明細，請在 LINE 對話框按下「傳送」即可（訂單需經確認後始進行）。");
+          alert("📩 需求已留存！接下來將為您開啟 313 CAFE LINE@（@ily7099d）並自動帶入明細，請在 LINE 對話框按下「傳送」即可（送出後需經確認方始進行）。");
           window.location.href = oaUrl;
           submitBtn.disabled = false;
-          submitBtn.innerText = "送出訂單至 313 CAFE LINE@";
+          submitBtn.innerText = "送出需求給 313 CAFE 確認";
         }
       } catch (err) {
         console.error("傳送失敗:", err);
         alert("傳送時發生錯誤，請確認已在 LINE Developers 開啟 LIFF 的 chat_message.write 權限，或點擊上方「聯繫 LINE@ 客服」直接傳送。\n\n" + err.message);
         submitBtn.disabled = false;
-        submitBtn.innerText = "送出訂單至 313 CAFE LINE@";
+        submitBtn.innerText = "送出需求給 313 CAFE 確認";
       }
     }
   </script>
