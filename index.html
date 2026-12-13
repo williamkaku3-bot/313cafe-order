@@ -859,10 +859,56 @@
     }
 
     .invalid-access-desc {
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       color: #3E2723;
-      line-height: 1.65;
+      line-height: 1.8;
       margin-bottom: 18px;
+    }
+
+    .pre-bday-banner {
+      background: linear-gradient(135deg, #FFF7EC 0%, #FDF1E0 100%);
+      border: 1.5px solid #E8B878;
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin: 10px 0 8px;
+      box-shadow: 0 2px 6px rgba(198, 81, 2, 0.06);
+    }
+
+    .pre-bday-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    .pre-bday-check input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: #C65102;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pre-bday-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #7A3200;
+      line-height: 1.45;
+    }
+
+    .pre-bday-progress {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #E2BA84;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #6B4226;
+    }
+
+    .pre-bday-progress.qualified {
+      color: #1B5E20;
+      font-weight: 600;
     }
 
     .invalid-access-steps {
@@ -906,8 +952,10 @@
       <div class="invalid-access-icon">🚫</div>
       <div class="invalid-access-title">此訂購方式無效<br>僅限於「手機版 313 CAFE LINE@」內訂購</div>
       <div class="invalid-access-desc">
-        為確保鮮烘咖啡豆品質確認與會員權益服務，本店線上豆單<strong>不開放一般網頁或電腦版直接訂購</strong>。<br>
-        請使用<strong>手機</strong>加入 <strong>313 CAFE LINE@（@ily7099d）</strong> 後，由 LINE@ 聊天室內開啟訂購連結。
+        為確保會員權益服務，<br>
+        本店線上豆單<strong>不開放一般網頁或電腦版直接訂購</strong>。<br><br>
+        請使用<strong>手機</strong>加入 <strong>313 CAFE LINE@（@ily7099d）</strong> 後，<br>
+        由 <strong>LINE@ 聊天室</strong>內開啟訂購連結。
       </div>
       <div class="invalid-access-steps">
         <strong>📱 正確訂購步驟：</strong><br>
@@ -950,6 +998,8 @@
         💬 聯繫 LINE@ 客服
       </a>
     </div>
+
+    <div class="pre-bday-banner" id="pre-bday-banner"></div>
 
     <div id="loading" class="loading">☕ 正在從雲端同步今日新鮮豆單...</div>
 
@@ -1187,13 +1237,26 @@
       return new Date(now.getTime() + 8 * 60 * 60 * 1000);
     }
 
-    // 解析生日字串中的月份（支援 "12/15", "01-02", "1月2日", "1.2" 等格式）
+    // 正規化生日輸入（移除空白、統一全形斜線／符號為半形 /）
+    function normalizeBirthdayInput(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/[\s　​-‍﻿]/g, "")
+        .replace(/[／∕－—–\.\-月]/g, "/")
+        .replace(/日/g, "");
+    }
+
+    // 解析生日字串中的月份（支援 "12/15", "12／15", "01-02", "1月2日", "1.2" 等格式）
     function parseBirthdayMonth(str) {
-      if (!str) return null;
-      const clean = String(str).trim();
-      const match = clean.match(/^0?([1-9]|1[0-2])\s*[\/\-\.月]\s*0?([1-9]|[12][0-9]|3[01])/);
+      const clean = normalizeBirthdayInput(str);
+      if (!clean) return null;
+      const match = clean.match(/^0?([1-9]|1[0-2])\/0?([1-9]|[12][0-9]|3[01])$/);
       if (!match) return null;
-      return parseInt(match[1], 10);
+      const month = parseInt(match[1], 10);
+      const day = parseInt(match[2], 10);
+      const maxDays = [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      if (day > maxDays[month]) return null;
+      return month;
     }
 
     // 取得基準月份（店面自取：以所選預計自取日的月份為準；7-11 店到店：以下單當月為準）
@@ -1276,6 +1339,7 @@
           if (!allowed) return null;
 
           updateCustomerFieldRequirement();
+          renderPreBirthdayBanner();
           fetchMenuFromSheets();
 
           if (liff.isLoggedIn()) {
@@ -1598,13 +1662,68 @@
       };
     }
 
+    function renderPreBirthdayBanner() {
+      const bannerEl = document.getElementById("pre-bday-banner");
+      if (!bannerEl) return;
+
+      const currentMonth = getTaiwanNow().getUTCMonth() + 1;
+      const { beanAmount, birthdayEligibleQuota, birthdayShortfall } = calculateCart();
+
+      let progressHtml = "";
+      if (bdayClaimed) {
+        if (birthdayEligibleQuota > 0) {
+          progressHtml = `
+            <div class="pre-bday-progress qualified">
+              🎉 已達標！目前咖啡豆金額 <strong>NT$${beanAmount.toLocaleString()}</strong>，可享 <strong>${birthdayEligibleQuota} 份</strong> ${currentMonth} 月壽星禮（送出確認時自由挑選贈品或現折 $100）。
+            </div>
+          `;
+        } else {
+          progressHtml = `
+            <div class="pre-bday-progress">
+              📊 目前單筆咖啡豆金額 <strong>NT$${beanAmount.toLocaleString()}</strong>，還差 <strong style="color:#C65102;">NT$${birthdayShortfall.toLocaleString()}</strong> 即可解鎖 1 份 ${currentMonth} 月壽星禮（不含濾紙配件與運費）。
+            </div>
+          `;
+        }
+      }
+
+      bannerEl.innerHTML = `
+        <label class="pre-bday-check">
+          <input type="checkbox" ${bdayClaimed ? "checked" : ""} onchange="togglePreBirthdayClaim(this.checked)" />
+          <span class="pre-bday-label">🎂 我是 ${currentMonth} 月壽星，申請壽星禮（單筆咖啡豆滿 $1,500 享好禮 2 選 1）</span>
+        </label>
+        ${progressHtml}
+      `;
+    }
+
+    function togglePreBirthdayClaim(checked) {
+      bdayClaimed = checked;
+      if (!checked) {
+        resetBdayGifts();
+      }
+      renderPreBirthdayBanner();
+      updateCartSummary();
+    }
+
     function updateCartSummary() {
-      const { totalQty, beanCount, isFreeShipping, totalAmount, savedAmount } = calculateCart();
+      renderPreBirthdayBanner();
+      const currentMonth = getTaiwanNow().getUTCMonth() + 1;
+      const {
+        totalQty,
+        beanCount,
+        birthdayEligibleQuota,
+        birthdayShortfall,
+        isFreeShipping,
+        totalAmount,
+        savedAmount
+      } = calculateCart();
+
       document.getElementById("bar-total").innerText = `預估小計：NT$${totalAmount.toLocaleString()}`;
 
       const detailEl = document.getElementById("bar-detail");
       if (totalQty === 0) {
-        detailEl.innerHTML = "尚未選購商品";
+        detailEl.innerHTML = bdayClaimed
+          ? `已勾選 ${currentMonth} 月壽星禮（咖啡豆滿 $1,500 解鎖）`
+          : "尚未選購商品";
         document.getElementById("btn-open-modal").disabled = true;
       } else {
         let tags = [];
@@ -1615,6 +1734,13 @@
         }
         if (savedAmount > 0) {
           tags.push(`<span class="discount-badge">加購省 $${savedAmount}</span>`);
+        }
+        if (bdayClaimed) {
+          if (birthdayEligibleQuota > 0) {
+            tags.push(`<span class="free-ship-badge">🎂 享 ${birthdayEligibleQuota} 份壽星禮</span>`);
+          } else {
+            tags.push(`<span class="discount-badge">🎂 壽星禮差 $${birthdayShortfall.toLocaleString()}</span>`);
+          }
         }
         const tagText = tags.length > 0 ? ` (${tags.join("｜")})` : "";
         detailEl.innerHTML = `共 ${totalQty} 項${tagText}`;
@@ -1647,7 +1773,7 @@
         resetBdayGifts();
         return;
       }
-      // 若額度縮水，依序保留目前選項至總額度上限為止
+      // 若額度縮水，依序保留目前選項至總額度上限為止；預設保持 0 讓客人自由點 + 挑選贈品或折抵
       const keys = ["discount", "v60_02", "v60_01", "fan_102", "fan_103"];
       let remain = quota;
       keys.forEach(k => {
@@ -1656,10 +1782,6 @@
         bdayGifts[k] = keep;
         remain -= keep;
       });
-
-      if (bdayClaimed && getTotalBdayAllocated() === 0) {
-        bdayGifts.discount = 1;
-      }
     }
 
     function toggleBirthdayClaim(checked) {
@@ -1667,7 +1789,11 @@
       const { birthdayEligibleQuota } = calculateCart();
       if (checked) {
         syncBirthdayAllocation(birthdayEligibleQuota);
+      } else {
+        resetBdayGifts();
       }
+      renderPreBirthdayBanner();
+      updateCartSummary();
       updateCheckoutModal();
     }
 
@@ -1726,20 +1852,27 @@
         return;
       }
 
+      const currentMonth = getTaiwanNow().getUTCMonth() + 1;
+
       if (quota <= 0) {
-        bdayClaimed = false;
         resetBdayGifts();
         boxEl.innerHTML = `
           <div class="birthday-header">
-            <span class="birthday-title">🎂 LINE@ 會員專屬生日禮</span>
+            <span class="birthday-title">🎂 ${currentMonth} 月壽星專屬生日禮</span>
             <span class="birthday-badge">單筆咖啡豆滿 $1,500</span>
           </div>
           <div class="birthday-desc">
             <strong>當月壽星，單筆咖啡豆滿額 NT$1,500，享壽星禮 2 選 1（多買多送）！</strong><br>
             1. 壽星禮：<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
             2. 限加入 <strong>LINE@ 壽星訂購</strong>，<strong>取貨／寄出日須於生日當月內</strong>。<br>
-            3. 壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。<br>
-            <span style="color:#8D3B18;font-weight:600;">💡 目前單筆咖啡豆金額 NT$${beanAmount.toLocaleString()}，再加購 NT$${shortfall.toLocaleString()} 咖啡豆即可解鎖 1 份壽星禮！</span>
+            3. 壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。
+          </div>
+          <label class="birthday-check-row">
+            <input type="checkbox" ${bdayClaimed ? "checked" : ""} onchange="toggleBirthdayClaim(this.checked)" />
+            <span>我是 ${currentMonth} 月壽星，申請壽星禮</span>
+          </label>
+          <div style="margin-top:8px;padding:8px 10px;background:#FFFDF9;border:1px solid #ECCAA0;border-radius:8px;font-size:0.8rem;color:#8D3B18;line-height:1.5;">
+            ⚠️ <strong>尚未達滿額門檻：</strong>目前單筆咖啡豆金額為 <strong>NT$${beanAmount.toLocaleString()}</strong>，還差 <strong>NT$${shortfall.toLocaleString()}</strong> 即可解鎖 1 份壽星禮（可關閉此視窗返回加選咖啡豆，達標後即可自由挑選濾紙或現折 $100）。
           </div>
         `;
         return;
@@ -2056,10 +2189,13 @@
       let activeBdayDiscount = 0;
 
       if (inLine && bdayClaimed && birthdayEligibleQuota > 0) {
-        const cleanBday = bdayDateText.trim();
+        const bdayInputEl = document.getElementById("bday-date-input");
+        const liveVal = bdayInputEl ? bdayInputEl.value : bdayDateText;
+        bdayDateText = liveVal;
+        const cleanBday = normalizeBirthdayInput(liveVal);
+
         if (!cleanBday) {
           alert("您已勾選申請「會員生日禮」，請填寫壽星本人國曆生日（月／日，例如 12/15）喔！");
-          const bdayInputEl = document.getElementById("bday-date-input");
           if (bdayInputEl) bdayInputEl.focus();
           return;
         }
@@ -2067,7 +2203,6 @@
         const parsedBdayMonth = parseBirthdayMonth(cleanBday);
         if (!parsedBdayMonth) {
           alert("生日格式請填寫國曆「月／日」（例如：12/15 或 01/02）喔！");
-          const bdayInputEl = document.getElementById("bday-date-input");
           if (bdayInputEl) bdayInputEl.focus();
           return;
         }
