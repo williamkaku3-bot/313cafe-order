@@ -835,6 +835,63 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .invalid-access-card {
+      background: #FFFFFF;
+      border: 2px solid #E57373;
+      border-radius: 18px;
+      padding: 28px 20px;
+      margin: 22px 0;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(62, 39, 35, 0.08);
+    }
+
+    .invalid-access-icon {
+      font-size: 2.4rem;
+      margin-bottom: 10px;
+    }
+
+    .invalid-access-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #B71C1C;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .invalid-access-desc {
+      font-size: 0.9rem;
+      color: #3E2723;
+      line-height: 1.65;
+      margin-bottom: 18px;
+    }
+
+    .invalid-access-steps {
+      background: #FAF7F2;
+      border: 1px solid #E8DFD5;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      color: #5D4037;
+      text-align: left;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .btn-join-line-large {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      background-color: #06C755;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 14px 18px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(6, 199, 85, 0.28);
+    }
   </style>
 </head>
 <body>
@@ -845,6 +902,25 @@
   </header>
 
   <div class="container">
+    <div id="invalid-access-box" class="invalid-access-card" style="display: none;">
+      <div class="invalid-access-icon">🚫</div>
+      <div class="invalid-access-title">此訂購方式無效<br>僅限於「手機版 313 CAFE LINE@」內訂購</div>
+      <div class="invalid-access-desc">
+        為確保鮮烘咖啡豆品質確認與會員權益服務，本店線上豆單<strong>不開放一般網頁或電腦版直接訂購</strong>。<br>
+        請使用<strong>手機</strong>加入 <strong>313 CAFE LINE@（@ily7099d）</strong> 後，由 LINE@ 聊天室內開啟訂購連結。
+      </div>
+      <div class="invalid-access-steps">
+        <strong>📱 正確訂購步驟：</strong><br>
+        1. 點擊下方綠色按鈕，加入 <strong>313 CAFE LINE@（@ily7099d）</strong> 為好友。<br>
+        2. 使用<strong>手機 LINE App</strong> 進入 313 CAFE 對話框。<br>
+        3. 點擊 LINE@ 內的訂購連結即可開啟豆單並送出需求。
+      </div>
+      <a class="btn-join-line-large" href="https://lin.ee/ZQuA5zV" target="_blank" rel="noopener noreferrer">
+        💬 加入 313 CAFE LINE@（@ily7099d）
+      </a>
+    </div>
+
+    <div id="storefront-content" style="display: none;">
     <div class="promo-banner">
       <div class="promo-row">
         <span>🚚</span>
@@ -898,9 +974,10 @@
       </div>
       <div id="accessory-list"></div>
     </div>
+    </div>
   </div>
 
-  <div class="bottom-bar">
+  <div class="bottom-bar" id="bottom-bar" style="display: none;">
     <div class="bottom-inner">
       <div class="cart-summary">
         <span class="cart-total" id="bar-total">預估小計：NT$0</span>
@@ -1056,8 +1133,35 @@
       return true;
     }
 
+    function isMobileDevice() {
+      const ua = navigator.userAgent || navigator.vendor || window.opera || "";
+      return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+    }
+
     function isInsideLineClient() {
       return (typeof liff !== "undefined" && typeof liff.isInClient === "function" && liff.isInClient());
+    }
+
+    function isAllowedMobileLineOrder() {
+      return isInsideLineClient() && isMobileDevice();
+    }
+
+    function enforceMobileLineAccess() {
+      const invalidBox = document.getElementById("invalid-access-box");
+      const storeContent = document.getElementById("storefront-content");
+      const bottomBar = document.getElementById("bottom-bar");
+
+      if (isAllowedMobileLineOrder()) {
+        if (invalidBox) invalidBox.style.display = "none";
+        if (storeContent) storeContent.style.display = "block";
+        if (bottomBar) bottomBar.style.display = "block";
+        return true;
+      } else {
+        if (invalidBox) invalidBox.style.display = "block";
+        if (storeContent) storeContent.style.display = "none";
+        if (bottomBar) bottomBar.style.display = "none";
+        return false;
+      }
     }
 
     // 依據開啟環境切換訂購人欄位為「選填（LINE內）」或「必填（外部網頁）」
@@ -1160,39 +1264,43 @@
 
     window.onload = function () {
       populateBusinessDays();
-      updateCustomerFieldRequirement();
 
-      // 1. 優先抓取雲端豆單與公休日（不被 LIFF 初始化阻塞）
-      fetchMenuFromSheets();
-
-      // 2. 背景同步初始化 LINE LIFF
-      if (typeof liff !== "undefined" && LIFF_ID) {
-        liff.init({ liffId: LIFF_ID })
-          .then(() => {
-            updateCustomerFieldRequirement();
-            if (liff.isLoggedIn()) {
-              return liff.getProfile();
-            }
-          })
-          .then(profile => {
-            if (profile) {
-              if (profile.displayName) {
-                lineDisplayName = profile.displayName;
-                const infoInput = document.getElementById("customer-info");
-                if (infoInput && !infoInput.value) {
-                  infoInput.value = lineDisplayName;
-                }
-              }
-              if (profile.userId) {
-                lineUserId = profile.userId;
-              }
-            }
-          })
-          .catch(err => {
-            console.warn("LIFF 初始化提醒:", err);
-            updateCustomerFieldRequirement();
-          });
+      if (typeof liff === "undefined" || !LIFF_ID) {
+        enforceMobileLineAccess();
+        return;
       }
+
+      liff.init({ liffId: LIFF_ID })
+        .then(() => {
+          const allowed = enforceMobileLineAccess();
+          if (!allowed) return null;
+
+          updateCustomerFieldRequirement();
+          fetchMenuFromSheets();
+
+          if (liff.isLoggedIn()) {
+            return liff.getProfile();
+          }
+          return null;
+        })
+        .then(profile => {
+          if (profile) {
+            if (profile.displayName) {
+              lineDisplayName = profile.displayName;
+              const infoInput = document.getElementById("customer-info");
+              if (infoInput && !infoInput.value) {
+                infoInput.value = lineDisplayName;
+              }
+            }
+            if (profile.userId) {
+              lineUserId = profile.userId;
+            }
+          }
+        })
+        .catch(err => {
+          console.warn("LIFF 初始化失敗，判定為非 LINE@ 環境:", err);
+          enforceMobileLineAccess();
+        });
     };
 
     async function fetchMenuFromSheets() {
@@ -1719,6 +1827,10 @@
     }
 
     function openCheckoutModal() {
+      if (!enforceMobileLineAccess()) {
+        alert("此訂購方式無效，請使用手機加入 313 CAFE LINE@（@ily7099d）後，由 LINE@ 內開啟訂購。");
+        return;
+      }
       const formBody = document.getElementById("checkout-form-body");
       const receiptView = document.getElementById("receipt-view");
       const submitBtn = document.getElementById("btn-submit-order");
@@ -1899,6 +2011,10 @@
     }
 
     async function submitOrderToLine() {
+      if (!enforceMobileLineAccess()) {
+        alert("此訂購方式無效，請使用手機加入 313 CAFE LINE@（@ily7099d）後，由 LINE@ 內開啟訂購。");
+        return;
+      }
       const inLine = isInsideLineClient();
       const customerInput = document.getElementById("customer-info").value.trim();
 
