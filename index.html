@@ -154,6 +154,11 @@
       transition: border-color 0.2s, opacity 0.2s;
     }
 
+    .product-card.featured {
+      border: 1px solid #E5B97C;
+      background: linear-gradient(180deg, #FFFDF9 0%, #FFFFFF 100%);
+    }
+
     .product-card.selected {
       border: 1.5px solid var(--coffee-accent);
       background-color: #FFFDFB;
@@ -183,6 +188,17 @@
       font-size: 1.02rem;
       font-weight: 700;
       color: var(--coffee-dark);
+    }
+
+    .recommend-badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #FFF0D9 0%, #FDE2BA 100%);
+      color: #9E4700;
+      border: 1px solid #ECC084;
+      letter-spacing: 0.3px;
     }
 
     .stock-badge {
@@ -229,10 +245,16 @@
       color: #6B4F3B;
       background-color: #FAF4EC;
       border-left: 3px solid #C89B6E;
-      padding: 5px 9px;
+      padding: 6px 10px;
       border-radius: 6px;
       margin-bottom: 10px;
-      line-height: 1.45;
+      line-height: 1.48;
+    }
+
+    .mood-box.featured {
+      color: #5C3818;
+      background: linear-gradient(90deg, #FFF4E4 0%, #FDF8F0 100%);
+      border-left: 3.5px solid #D97724;
     }
 
     .card-bottom {
@@ -847,6 +869,13 @@
       return getBeanCountInCart() > 0;
     }
 
+    function isItemRecommended(item) {
+      if (!item || item.recommend === undefined || item.recommend === null) return false;
+      if (typeof item.recommend === "boolean") return item.recommend;
+      const val = String(item.recommend).trim().toUpperCase();
+      return val === "TRUE" || val === "YES" || val === "1" || val === "是" || val === "Y";
+    }
+
     function renderCatalog() {
       const beanList = document.getElementById("bean-list");
       const accList = document.getElementById("accessory-list");
@@ -860,6 +889,7 @@
       catalog.forEach(item => {
         const maxStock = getMaxStock(item);
         const isSoldOut = (maxStock === 0);
+        const isRecommended = isItemRecommended(item);
         let qty = cart[item.id] || 0;
 
         if (qty > maxStock) {
@@ -872,7 +902,14 @@
         const isDiscounted = (isAccessory && beanSelected && 100 < item.price);
 
         const card = document.createElement("div");
-        card.className = "product-card" + (qty > 0 ? " selected" : "") + (isSoldOut ? " sold-out" : "");
+        card.className = "product-card"
+          + (isRecommended && !isSoldOut ? " featured" : "")
+          + (qty > 0 ? " selected" : "")
+          + (isSoldOut ? " sold-out" : "");
+
+        const recommendBadgeHtml = (isRecommended && !isSoldOut)
+          ? `<span class="recommend-badge">🔥 烘豆師私心推薦</span>`
+          : "";
 
         const stockBadgeHtml = isSoldOut
           ? `<span class="stock-badge out">本批已售完</span>`
@@ -884,15 +921,23 @@
 
         const disablePlus = isSoldOut || (qty >= maxStock);
 
-        const moodHtml = item.mood
-          ? `<div class="mood-box">✨ <strong>推薦理由：</strong>${item.mood}</div>`
-          : "";
+        let moodHtml = "";
+        if (item.mood) {
+          if (isRecommended) {
+            moodHtml = `<div class="mood-box featured">✨ <strong>烘豆師私心推薦・獻給這樣的你：</strong>${item.mood}</div>`;
+          } else {
+            moodHtml = `<div class="mood-box">✨ <strong>獻給這樣的你：</strong>${item.mood}</div>`;
+          }
+        } else if (isRecommended) {
+          moodHtml = `<div class="mood-box featured">✨ <strong>烘豆師私心推薦：</strong>本批次風味表現極佳，誠摯推薦給懂喝的你。</div>`;
+        }
 
         card.innerHTML = `
           <div class="card-top">
             <div>
               <div class="product-title-row">
                 <span class="product-name">${item.name}</span>
+                ${recommendBadgeHtml}
                 ${stockBadgeHtml}
               </div>
               <div class="tags">
