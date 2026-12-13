@@ -594,7 +594,7 @@
     <div class="cs-bar">
       <div class="cs-info">
         <strong>豆款風味諮詢／訂單聯繫</strong>
-        <span>官方 LINE@ ID：@ily7099d</span>
+        <span>313CAFE LINE@：@ily7099d</span>
       </div>
       <a class="btn-line-cs" href="https://lin.ee/ZQuA5zV" target="_blank" rel="noopener noreferrer">
         💬 聯繫 LINE@ 客服
@@ -606,7 +606,7 @@
     <div id="menu-container" style="display: none;">
       <div class="section-title">
         <span>精選單品咖啡豆</span>
-        <span class="section-sub">(225g/包・原豆出貨)</span>
+        <span class="section-sub">(225g/包)</span>
       </div>
       <div id="bean-list"></div>
 
@@ -658,14 +658,14 @@
         <select id="pickup-date">
           <option value="">請選擇預計自取營業日...</option>
         </select>
-        <span class="field-hint">※ 已自動排除週六、週日及國定／店休日（限週一～週五 08:00～16:00 自取；若有備選日期請填寫於下方備註欄）。</span>
+        <span class="field-hint">※ 已自動排除週六、週日及國定／店休日（限週一～週五 08:00～16:00 自取；如須其他日期，請選「其他日期」並於下方備註欄說明）。</span>
       </div>
 
       <div class="delivery-notice" id="delivery-notice"></div>
 
       <div class="form-group">
         <label for="order-note">備註欄</label>
-        <textarea id="order-note" placeholder="如：7-11寄送如需代客磨粉請填寫沖煮器材（須預付）、或自取備選日期"></textarea>
+        <textarea id="order-note" placeholder="如：其他自取日期說明、或7-11寄送如需代客磨粉請填寫沖煮器材（須預付）"></textarea>
       </div>
 
       <div class="submit-disclaimer">
@@ -683,6 +683,7 @@
     const LIFF_ID = "2013148417-mLhl2Afg";
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxBqV4qsHIQr2f34CXVXXAn4Z2eU3w2XlIZ-SbF1JR8qkrnLsx8X6_lKtDNU4CG6jej/exec";
     const LINE_OA_ID = "@ily7099d";
+    const OTHER_DATE_VALUE = "其他日期（詳見備註）";
 
     // 內建台灣國定假日（2026年底～2027全年），亦會與 Google 試算表「公休日」合併遮蔽
     const BUILTIN_TW_HOLIDAYS = [
@@ -732,7 +733,7 @@
       return new Date(now.getTime() + 8 * 60 * 60 * 1000);
     }
 
-    // 產生未來 14 個實際營業日下拉選單（從下一個營業日起算，排除週六、週日、國定假日與試算表公休日）
+    // 產生未來 14 個實際營業日下拉選單（從下一個營業日起算，排除週六、週日、國定假日與試算表公休日）＋ 其他日期選項
     function populateBusinessDays() {
       const selectEl = document.getElementById("pickup-date");
       if (!selectEl) return;
@@ -766,6 +767,7 @@
         guard++;
       }
 
+      optionsHtml += `<option value="${OTHER_DATE_VALUE}">其他日期（請於備註欄說明）</option>`;
       selectEl.innerHTML = optionsHtml;
     }
 
@@ -1148,7 +1150,13 @@
       const note = document.getElementById("order-note").value.trim();
 
       if (deliveryMethod === "店面自取" && !pickupDate) {
-        alert("請選擇「預計自取日期」喔！（限週一～週五 08:00～16:00）");
+        alert("請選擇「預計自取日期」喔！（如須其他日期，請選「其他日期」並於備註欄說明）");
+        return;
+      }
+
+      if (deliveryMethod === "店面自取" && pickupDate === OTHER_DATE_VALUE && !note) {
+        alert("您選擇了「其他日期」，請在下方「備註欄」填寫希望的自取日期喔！");
+        document.getElementById("order-note").focus();
         return;
       }
 
