@@ -1325,6 +1325,60 @@
       }
     }
 
+    function applyLineIdentity(name, userId) {
+      if (name && String(name).trim()) {
+        lineDisplayName = String(name).trim();
+        const infoInput = document.getElementById("customer-info");
+        if (infoInput && !infoInput.value.trim()) {
+          infoInput.value = lineDisplayName;
+        }
+      }
+      if (userId && String(userId).trim()) {
+        lineUserId = String(userId).trim();
+      }
+    }
+
+    async function resolveLineUserProfile(autoLoginIfNeeded = false) {
+      if (typeof liff === "undefined" || !isInsideLineClient()) return;
+
+      // 1. 先嘗試從已解碼的 ID Token 讀取顯示名稱與 sub（不需額外網路請求）
+      try {
+        if (typeof liff.getDecodedIDToken === "function") {
+          const idToken = liff.getDecodedIDToken();
+          if (idToken) {
+            applyLineIdentity(idToken.name, idToken.sub);
+          }
+        }
+      } catch (e) {
+        console.warn("讀取 IDToken 略過:", e);
+      }
+
+      // 2. 若在 LINE 內建瀏覽器尚未登入 LIFF，執行無縫授權以取得顯示名稱
+      if (typeof liff.isLoggedIn === "function" && !liff.isLoggedIn()) {
+        if (autoLoginIfNeeded && typeof liff.login === "function") {
+          try {
+            liff.login({ redirectUri: window.location.href });
+            return;
+          } catch (e) {
+            console.warn("LIFF 自動授權略過:", e);
+          }
+        }
+        return;
+      }
+
+      // 3. 呼叫 getProfile() 取得最新 LINE 顯示名稱與 userId
+      if (!lineDisplayName || !lineUserId) {
+        try {
+          const profile = await liff.getProfile();
+          if (profile) {
+            applyLineIdentity(profile.displayName, profile.userId);
+          }
+        } catch (e) {
+          console.warn("LIFF getProfile 取得失敗:", e);
+        }
+      }
+    }
+
     window.onload = function () {
       populateBusinessDays();
 
@@ -1334,32 +1388,15 @@
       }
 
       liff.init({ liffId: LIFF_ID })
-        .then(() => {
+        .then(async () => {
           const allowed = enforceMobileLineAccess();
-          if (!allowed) return null;
+          if (!allowed) return;
 
           updateCustomerFieldRequirement();
           renderPreBirthdayBanner();
           fetchMenuFromSheets();
 
-          if (liff.isLoggedIn()) {
-            return liff.getProfile();
-          }
-          return null;
-        })
-        .then(profile => {
-          if (profile) {
-            if (profile.displayName) {
-              lineDisplayName = profile.displayName;
-              const infoInput = document.getElementById("customer-info");
-              if (infoInput && !infoInput.value) {
-                infoInput.value = lineDisplayName;
-              }
-            }
-            if (profile.userId) {
-              lineUserId = profile.userId;
-            }
-          }
+          await resolveLineUserProfile(true);
         })
         .catch(err => {
           console.warn("LIFF 初始化失敗，判定為非 LINE@ 環境:", err);
@@ -2158,7 +2195,11 @@
         return;
       }
 
-      const customerDisplay = customerInput || lineDisplayName || "LINE 洽詢貴賓";
+      if (inLine && !lineDisplayName) {
+        await resolveLineUserProfile(false);
+      }
+      const latestCustomerInput = document.getElementById("customer-info").value.trim();
+      const customerDisplay = latestCustomerInput || lineDisplayName || "LINE 洽詢貴賓";
       const deliveryMethod = document.getElementById("delivery-method").value;
       const pickupDate = document.getElementById("pickup-date").value;
       const note = document.getElementById("order-note").value.trim();
