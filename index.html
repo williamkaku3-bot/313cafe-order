@@ -806,6 +806,35 @@
       background: #A5D6B7;
       cursor: not-allowed;
     }
+
+    .external-fallback-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      background-color: #E8F5E9;
+      border: 1px solid #81C784;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      color: #1B5E20;
+      line-height: 1.5;
+    }
+
+    .external-fallback-box.show {
+      display: block;
+    }
+
+    .btn-copy-manual {
+      display: inline-block;
+      margin-top: 8px;
+      background-color: #2E7D32;
+      color: #FFFFFF;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -932,6 +961,14 @@
       <button class="btn-submit" id="btn-submit-order" onclick="submitOrderToLine()">
         送出需求給 313 CAFE 確認
       </button>
+
+      <div class="external-fallback-box" id="external-fallback-box">
+        ✅ <strong>需求明細已留存並自動複製到剪貼簿！</strong><br>
+        正為您開啟 313 CAFE LINE@（@ily7099d）；若未自動帶入文字或未跳轉，請開啟 LINE 進入 <strong>313 CAFE</strong> 對話框直接「貼上並傳送」即可。
+        <div>
+          <button type="button" class="btn-copy-manual" onclick="copyLastOrderText()">📋 再次複製需求明細</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -961,6 +998,7 @@
 
     let catalog = [];
     let cart = {};
+    let lastGeneratedMessage = "";
     let lineDisplayName = "";
     let lineUserId = "";
     let customHolidays = [];
@@ -1673,9 +1711,21 @@
     }
 
     function openCheckoutModal() {
+      const fbBox = document.getElementById("external-fallback-box");
+      if (fbBox) fbBox.classList.remove("show");
       updateCustomerFieldRequirement();
       updateCheckoutModal();
       document.getElementById("checkout-modal").classList.add("open");
+    }
+
+    async function copyLastOrderText() {
+      if (!lastGeneratedMessage) return;
+      try {
+        await navigator.clipboard.writeText(lastGeneratedMessage);
+        alert("📋 已複製需求明細！請至 313 CAFE LINE@（@ily7099d）對話框貼上傳送。");
+      } catch (e) {
+        alert("請長按或全選複製明細至 LINE@ 傳送。");
+      }
     }
 
     function closeCheckoutModal() {
@@ -1974,12 +2024,14 @@
           alert("📩 需求已送出至 313 CAFE LINE@！請靜候確認後始進行（不代表即時成立）。");
           liff.closeWindow();
         } else {
-          // 外部瀏覽器：先複製剪貼簿備份，再跳轉喚醒 LINE@ (@ily7099d) 並自動帶入需求文字
+          // 外部瀏覽器：先儲存並寫入剪貼簿，顯示下方提示區塊後直接嘗試跳轉 LINE@，不再跳 alert 阻斷流程
+          lastGeneratedMessage = messageText;
           if (navigator.clipboard && navigator.clipboard.writeText) {
             try { await navigator.clipboard.writeText(messageText); } catch (e) {}
           }
+          const fbBox = document.getElementById("external-fallback-box");
+          if (fbBox) fbBox.classList.add("show");
           const oaUrl = `https://line.me/R/oaMessage/${encodeURIComponent(LINE_OA_ID)}/?${encodeURIComponent(messageText)}`;
-          alert("📩 需求已留存！接下來將為您開啟 313 CAFE LINE@（@ily7099d）並自動帶入明細，請在 LINE 對話框按下「傳送」即可（送出後需經確認方始進行）。");
           window.location.href = oaUrl;
           submitBtn.disabled = false;
           submitBtn.innerText = "送出需求給 313 CAFE 確認";
