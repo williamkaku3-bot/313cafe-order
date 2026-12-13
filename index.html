@@ -827,7 +827,12 @@
       </div>
       <div class="promo-row">
         <span>🎂</span>
-        <span>會員生日禮：國曆生日當月壽星，<strong>單筆咖啡豆滿 NT$1,500</strong>（不含配件與運費），享好禮 2 選 1（<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>，多買多送）！限加入 <strong>LINE@ 本人訂購</strong>，且<strong>取貨／寄出日須於國曆生日當月內</strong>（限本人、當月得不限次數；壽星禮數量有限，本店保留活動逕行更改、取消、核定之權利）。</span>
+        <span>
+          <strong>當月壽星，單筆咖啡豆滿額 NT$1,500，享壽星禮 2 選 1（多買多送）！</strong><br>
+          1. 壽星禮：<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
+          2. 限加入 <strong>LINE@ 壽星訂購</strong>，<strong>取貨／寄出日須於生日當月內</strong>。<br>
+          3. 壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。
+        </span>
       </div>
     </div>
 
@@ -921,7 +926,7 @@
 
       <div class="submit-disclaimer">
         ※ 送出後，所有需求皆需經確認方始進行（不代表即時成立）。<br>
-        ※ 優惠資格以「實際取貨／寄出日」為準，改期跨月恕不適用；壽星禮限本人國曆生日當月使用，本店保留接單與活動最終核定權利。
+        ※ 優惠資格以「實際取貨／寄出日」為準，改期跨月恕不適用；壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。
       </div>
 
       <button class="btn-submit" id="btn-submit-order" onclick="submitOrderToLine()">
@@ -1554,7 +1559,10 @@
             <span class="birthday-badge">限加入 LINE@ 本人訂購</span>
           </div>
           <div class="birthday-desc">
-            國曆生日當月壽星，<strong>單筆咖啡豆滿 NT$1,500</strong>（不含配件與運費），享好禮 2 選 1（<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>，多買多送）！限加入 <strong>LINE@（@ily7099d）本人訂購</strong>，且<strong>取貨／寄出日須於國曆生日當月內</strong>（限本人、當月得不限次數；壽星禮數量有限，本店保留活動逕行更改、取消、核定之權利）。<br>
+            <strong>當月壽星，單筆咖啡豆滿額 NT$1,500，享壽星禮 2 選 1（多買多送）！</strong><br>
+            1. 壽星禮：<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
+            2. 限加入 <strong>LINE@（@ily7099d）壽星訂購</strong>，<strong>取貨／寄出日須於生日當月內</strong>。<br>
+            3. 壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。<br>
             <span style="color:#8D3B18;">※ 目前為外部網頁瀏覽器，須加入並從 LINE@ 內開啟豆單方可申請與記錄會員權益。</span>
             <div>
               <a class="btn-open-line-oa" href="${LINE_OA_URL}" target="_blank" rel="noopener noreferrer">加入 313 CAFE LINE@</a>
@@ -1573,8 +1581,11 @@
             <span class="birthday-badge">單筆咖啡豆滿 $1,500</span>
           </div>
           <div class="birthday-desc">
-            國曆生日當月壽星，<strong>單筆咖啡豆滿 NT$1,500</strong>（不含配件與運費），享好禮 2 選 1（<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>，多買多送）！限加入 <strong>LINE@ 本人訂購</strong>，且<strong>取貨／寄出日須於國曆生日當月內</strong>（限本人、當月得不限次數；壽星禮數量有限，本店保留活動逕行更改、取消、核定之權利）。<br>
-            <span style="color:#8D3B18;font-weight:600;">💡 目前單筆咖啡豆金額 NT$${beanAmount.toLocaleString()}，再加購 NT$${shortfall.toLocaleString()} 咖啡豆即可解鎖 1 份生日好禮！</span>
+            <strong>當月壽星，單筆咖啡豆滿額 NT$1,500，享壽星禮 2 選 1（多買多送）！</strong><br>
+            1. 壽星禮：<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
+            2. 限加入 <strong>LINE@ 壽星訂購</strong>，<strong>取貨／寄出日須於生日當月內</strong>。<br>
+            3. 壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。<br>
+            <span style="color:#8D3B18;font-weight:600;">💡 目前單筆咖啡豆金額 NT$${beanAmount.toLocaleString()}，再加購 NT$${shortfall.toLocaleString()} 咖啡豆即可解鎖 1 份壽星禮！</span>
           </div>
         `;
         return;
@@ -1637,7 +1648,7 @@
                 ? `✓ 已選滿 ${quota} 份生日好禮！`
                 : `尚有 ${remaining} 份好禮可選擇（請按 + 分配）`}
             </span>
-            <span class="bday-fallback-note">※ 聲明：限加入 LINE@ 本人訂購、限本人使用（同一帳號限登錄一組國曆生日月份，必要時須出示證件核對）；壽星禮數量有限，本店保留活動逕行更改、取消、核定之權利。</span>
+            <span class="bday-fallback-note">※ 聲明：限加入 LINE@ 壽星本人訂購（同一帳號限登錄一組生日月份，必要時須出示證件核對）；壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。</span>
           </div>
         `;
       }
@@ -1648,11 +1659,14 @@
           <span class="birthday-badge">已達標・可享 ${quota} 份</span>
         </div>
         <div class="birthday-desc">
-          國曆生日當月壽星，單筆咖啡豆已達 <strong>NT$${beanAmount.toLocaleString()}</strong>，享好禮 2 選 1 共 <strong>${quota} 份</strong>（<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>，多買多送）！限加入 <strong>LINE@ 本人訂購</strong>，且<strong>取貨／寄出日須於國曆生日當月內</strong>（限本人、當月得不限次數）。
+          <strong>當月壽星，單筆咖啡豆已達滿額 NT$${beanAmount.toLocaleString()}，享壽星禮 2 選 1 共 ${quota} 份（多買多送）！</strong><br>
+          1. 壽星禮：<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
+          2. 限加入 <strong>LINE@ 壽星訂購</strong>，<strong>取貨／寄出日須於生日當月內</strong>。<br>
+          3. 壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。
         </div>
         <label class="birthday-check-row">
           <input type="checkbox" ${bdayClaimed ? "checked" : ""} onchange="toggleBirthdayClaim(this.checked)" />
-          <span>申請本人會員生日禮（取貨／寄出日須於國曆生日當月內）</span>
+          <span>申請當月壽星禮（取貨／寄出日須於生日當月內）</span>
         </label>
         ${detailsHtml}
       `;
@@ -1878,7 +1892,7 @@
         }
 
         const giftDetailStr = giftParts.join(" ＋ ");
-        birthdaySummaryForMsg = `🎂 會員生日禮（國曆生日：${cleanBday}｜單筆咖啡豆滿額 $${beanAmount.toLocaleString()}）：${giftDetailStr}\n（限加入 LINE@ 本人訂購，且取貨／寄出日須於國曆生日當月內，限本人、當月得不限次數；壽星禮數量有限，本店保留活動逕行更改、取消、核定之權利）`;
+        birthdaySummaryForMsg = `🎂 會員生日禮（國曆生日：${cleanBday}｜單筆咖啡豆滿額 $${beanAmount.toLocaleString()}）：${giftDetailStr}\n（限加入 LINE@ 壽星訂購，取貨／寄出日須於生日當月內；壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利）`;
         birthdayRecordForSheet = `國曆壽星(${cleanBday})：${giftDetailStr}`;
       }
 
