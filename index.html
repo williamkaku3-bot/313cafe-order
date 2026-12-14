@@ -1705,9 +1705,9 @@
 
       let totalQty = 0;
       let beanAmount = 0; // 僅計算單筆咖啡豆正價金額（生日禮滿額基準，不含濾紙配件、運費及任何折抵）
-      let originalTotalAmount = 0; // 所有商品原價小計（未扣濾紙加購優惠前）
-      let totalAmount = 0; // 扣濾紙加購優惠後商品金額
-      let savedAmount = 0; // 濾紙加購優惠折抵總額
+      let originalTotalAmount = 0; // 所有商品原價合計（供參考）
+      let totalAmount = 0; // 商品小計（濾紙已直接以加購優惠價計入）
+      let savedAmount = 0; // 濾紙加購優惠折抵總額（僅供底部列提示省下金額，不再做減項）
 
       // 先預算出每款加購濾紙的優惠名額（優先把有限的加購額度配給「單包折價幅度最大」的濾紙，對客人最有利）
       const selectedAccessories = catalog
@@ -2095,14 +2095,11 @@
           <span class="birthday-badge">已達標・可享 ${quota} 份</span>
         </div>
         <div class="birthday-desc">
-          <strong>${currentMonth}月壽星，單筆咖啡豆已達滿額 NT$${beanAmount.toLocaleString()}，享「添好韻好禮2選1」共 ${quota} 份（多買多送）！</strong><br>
-          1. <strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
-          2. 限加入 <strong>LINE@ 壽星訂購</strong>，<strong>取貨／寄出日須於生日當月內</strong>。<br>
-          3. 壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。
+          咖啡豆已滿額 <strong>NT$${beanAmount.toLocaleString()}</strong>，可選 <strong>${quota} 份</strong>（贈指定濾紙 1 包或現折 NT$100；取貨／寄出須於生日當月內）。
         </div>
         <label class="birthday-check-row">
           <input type="checkbox" checked onchange="toggleBirthdayClaim(this.checked)" />
-          <span>我是${currentMonth}月壽星，申請「添好韻好禮2選1」多買多送!（取貨／寄出日須於生日當月內）</span>
+          <span>申請「添好韻好禮2選1」</span>
         </label>
         ${detailsHtml}
       `;
@@ -2187,35 +2184,13 @@
       const activeBdayFilters = isBdayActive ? getBdayFilterBreakdownList() : [];
 
       const is711 = (method === "7-11 店到店");
-      const shippingPlusFee = is711 ? 40 : 0;
-      const shippingDiscountFee = (is711 && isFreeShipping) ? 40 : 0;
+      const shippingFee = is711 ? (isFreeShipping ? 0 : 40) : 0;
+      const hasPlusShipping = (is711 && !isFreeShipping);
+      const additionsSubtotal = totalAmount + shippingFee;
 
-      // 加項小計（商品原價小計 + 7-11 運費加項）
-      const additionsSubtotal = originalTotalAmount + shippingPlusFee;
-
-      // 減項明細與小計（濾紙加購優惠 + 免運優惠折抵 + 生日禮現金折抵）
+      // 減項明細與小計（僅列實際折抵項目，不含已直接寫入加購價的濾紙與已顯示 NT$0 的免運）
       const deductionRows = [];
       let totalDeductions = 0;
-
-      if (savedAmount > 0) {
-        totalDeductions += savedAmount;
-        deductionRows.push(`
-          <div class="order-line" style="font-size:0.86rem;color:#2E7D32;margin-top:4px;">
-            <span>🎁 濾紙加購優惠</span>
-            <strong>- NT$${savedAmount.toLocaleString()}</strong>
-          </div>
-        `);
-      }
-
-      if (shippingDiscountFee > 0) {
-        totalDeductions += shippingDiscountFee;
-        deductionRows.push(`
-          <div class="order-line" style="font-size:0.86rem;color:#2E7D32;margin-top:4px;">
-            <span>🚚 免運優惠折抵（單筆滿 2 包咖啡豆）</span>
-            <strong>- NT$${shippingDiscountFee.toLocaleString()}</strong>
-          </div>
-        `);
-      }
 
       if (activeBdayDiscount > 0) {
         totalDeductions += activeBdayDiscount;
@@ -2229,47 +2204,48 @@
 
       const grandTotal = Math.max(0, additionsSubtotal - totalDeductions);
 
-      // 1. 商品明細（全數以原價呈現，不顯示加購優惠副標）
+      // 1. 商品明細（符合加購優惠額度的濾紙直接以加購優惠價呈現）
       let html = lines.map(l => `
         <div class="order-line">
           <div>
             <span>${l.name} × ${l.qty}</span>
           </div>
-          <strong>NT$${l.originalSubtotal.toLocaleString()}</strong>
+          <strong>NT$${l.subtotal.toLocaleString()}</strong>
         </div>
       `).join("");
 
-      // 2. 加項區（商品原價小計 + 7-11 運費加項 -> 加項小計）
+      // 2. 小計與運費加項
       html += `
         <hr style="border:none;border-top:1px dashed #D5C8BC;margin:8px 0;">
         <div class="order-line" style="font-size:0.88rem;color:#5D4037;">
-          <span>商品原價小計</span>
-          <strong>NT$${originalTotalAmount.toLocaleString()}</strong>
+          <span>商品小計</span>
+          <strong>NT$${totalAmount.toLocaleString()}</strong>
         </div>
       `;
 
       if (is711) {
-        html += `
-          <div class="order-line" style="font-size:0.86rem;color:#5D4037;margin-top:4px;">
-            <span>🚚 7-11 店到店運費</span>
-            <strong>+ NT$${shippingPlusFee.toLocaleString()}</strong>
-          </div>
-          <div class="order-line" style="font-size:0.88rem;color:#3E2723;margin-top:4px;padding-top:4px;border-top:1px dashed #ECE2D7;">
-            <span><strong>加項小計（商品原價＋運費）</strong></span>
-            <strong>NT$${additionsSubtotal.toLocaleString()}</strong>
-          </div>
-        `;
-        if (!isFreeShipping) {
+        if (isFreeShipping) {
           html += `
-            <div class="order-line" style="font-size:0.78rem;color:#C65102;margin-top:3px;">
-              <span>（未滿 2 包咖啡豆，尚無免運折抵）</span>
-              <span></span>
+            <div class="order-line" style="font-size:0.86rem;color:#2E7D32;margin-top:4px;">
+              <span>🚚 7-11 店到店運費（滿 2 包豆免運）</span>
+              <strong>NT$0</strong>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="order-line" style="font-size:0.86rem;color:#5D4037;margin-top:4px;">
+              <span>🚚 7-11 店到店運費</span>
+              <strong>+ NT$${shippingFee.toLocaleString()}</strong>
+            </div>
+            <div class="order-line" style="font-size:0.88rem;color:#3E2723;margin-top:4px;padding-top:4px;border-top:1px dashed #ECE2D7;">
+              <span><strong>加項小計（商品＋運費）</strong></span>
+              <strong>NT$${additionsSubtotal.toLocaleString()}</strong>
             </div>
           `;
         }
       }
 
-      // 3. 生日禮贈品列（免費贈送，不計入金額加減）
+      // 3. 生日禮贈品列（免費贈送）
       activeBdayFilters.forEach(filterLine => {
         html += `
           <div class="order-line" style="font-size:0.85rem;color:#8C3D00;margin-top:6px;">
@@ -2279,11 +2255,10 @@
         `;
       });
 
-      // 4. 減項區（濾紙加購優惠、免運優惠折抵、生日禮折抵集中列在一起 -> 優惠折抵小計）
+      // 4. 減項區（僅於有實際折抵項目時顯示）
       if (deductionRows.length > 0) {
         html += `
           <hr style="border:none;border-top:1px dashed #D5C8BC;margin:8px 0;">
-          <div style="font-size:0.8rem;font-weight:700;color:#2E7D32;margin-bottom:4px;">▾ 優惠折抵減項</div>
           ${deductionRows.join("")}
           <div class="order-line" style="font-size:0.88rem;color:#2E7D32;margin-top:6px;padding-top:4px;border-top:1px dashed #DCEAD8;">
             <span><strong>優惠折抵小計</strong></span>
@@ -2444,21 +2419,12 @@
       }
 
       const is711 = (deliveryMethod === "7-11 店到店");
-      const shippingPlusFee = is711 ? 40 : 0;
-      const shippingDiscountFee = (is711 && isFreeShipping) ? 40 : 0;
-      const additionsSubtotal = originalTotalAmount + shippingPlusFee;
+      const shippingFee = is711 ? (isFreeShipping ? 0 : 40) : 0;
+      const additionsSubtotal = totalAmount + shippingFee;
 
       const deductionLines = [];
       let totalDeductions = 0;
 
-      if (savedAmount > 0) {
-        totalDeductions += savedAmount;
-        deductionLines.push(`🎁 濾紙加購優惠：- NT$${savedAmount.toLocaleString()}`);
-      }
-      if (shippingDiscountFee > 0) {
-        totalDeductions += shippingDiscountFee;
-        deductionLines.push(`🚚 免運優惠折抵（單筆滿 2 包咖啡豆）：- NT$${shippingDiscountFee.toLocaleString()}`);
-      }
       if (activeBdayDiscount > 0) {
         totalDeductions += activeBdayDiscount;
         deductionLines.push(`🎂 生日禮折抵：- NT$${activeBdayDiscount.toLocaleString()}`);
@@ -2467,27 +2433,27 @@
       const grandTotal = Math.max(0, additionsSubtotal - totalDeductions);
 
       const itemText = lines.map((l, idx) => {
-        return `${idx + 1}. ${l.name} × ${l.qty}（原價 NT$${l.originalSubtotal.toLocaleString()}）`;
+        return `${idx + 1}. ${l.name} × ${l.qty}（NT$${l.subtotal.toLocaleString()}）`;
       }).join("\n");
 
       let deliveryText = "";
       let amountLines = [];
       let footerNote = "";
 
-      amountLines.push(`📦 商品原價小計：NT$${originalTotalAmount.toLocaleString()}`);
+      amountLines.push(`📦 商品小計：NT$${totalAmount.toLocaleString()}`);
 
       if (is711) {
-        const shipStatus = isFreeShipping
-          ? "享單筆咖啡豆任選2包免運"
-          : "未滿2包咖啡豆，運費 NT$40";
-        deliveryText = `7-11 店到店（${shipStatus}｜確認後提供專屬 7-11 下單網址，請於 24 小時內完成下單）`;
-        amountLines.push(`🚚 7-11 店到店運費：+ NT$${shippingPlusFee.toLocaleString()}`);
-        amountLines.push(`➕ 加項小計（商品原價＋運費）：NT$${additionsSubtotal.toLocaleString()}`);
+        if (isFreeShipping) {
+          deliveryText = "7-11 店到店（享單筆咖啡豆任選2包免運｜確認後提供專屬 7-11 下單網址，請於 24 小時內完成下單）";
+          amountLines.push("🚚 7-11 店到店運費（滿 2 包豆免運）：NT$0");
+        } else {
+          deliveryText = "7-11 店到店（未滿2包咖啡豆，運費 NT$40｜確認後提供專屬 7-11 下單網址，請於 24 小時內完成下單）";
+          amountLines.push(`🚚 7-11 店到店運費：+ NT$${shippingFee.toLocaleString()}`);
+          amountLines.push(`➕ 加項小計（商品＋運費）：NT$${additionsSubtotal.toLocaleString()}`);
+        }
       }
 
       if (deductionLines.length > 0) {
-        amountLines.push("");
-        amountLines.push("➖ 優惠折抵減項：");
         deductionLines.forEach(d => amountLines.push(d));
         amountLines.push(`➖ 優惠折抵小計：- NT$${totalDeductions.toLocaleString()}`);
       }
