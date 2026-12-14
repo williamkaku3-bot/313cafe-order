@@ -911,6 +911,38 @@
       font-weight: 600;
     }
 
+    .admin-preview-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #2C221E;
+      color: #FFF3E0;
+      border: 1px solid #A1662F;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin: 10px 0 6px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+
+    .admin-preview-bar.show {
+      display: flex;
+    }
+
+    .btn-exit-admin {
+      background: #A1662F;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .invalid-access-steps {
       background: #FAF7F2;
       border: 1px solid #E8DFD5;
@@ -981,21 +1013,26 @@
       <div class="promo-row">
         <span>🎂</span>
         <span>
-          <strong>當月壽星，單筆咖啡豆滿額 NT$1,500，享壽星禮 2 選 1（多買多送）！</strong><br>
-          1. 壽星禮：<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
+          <strong>當月壽星，單筆咖啡豆滿額 NT$1,500，享「添好韻好禮2選1」（多買多送）！</strong><br>
+          1. 添好韻好禮：<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
           2. 限加入 <strong>LINE@ 壽星訂購</strong>，<strong>取貨／寄出日須於生日當月內</strong>。<br>
           3. 壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。
         </span>
       </div>
     </div>
 
+    <div class="admin-preview-bar" id="admin-preview-bar">
+      <span>🛠️ <strong>店長／桌機預覽模式</strong>（一般外部訪客仍會被攔截）</span>
+      <button type="button" class="btn-exit-admin" onclick="disableAdminPreview()">切回訪客阻擋畫面</button>
+    </div>
+
     <div class="cs-bar">
       <div class="cs-info">
-        <strong>豆款風味諮詢／訂單聯繫</strong>
+        <strong>有疑問嗎？</strong>
         <span>313CAFE LINE@：@ily7099d</span>
       </div>
       <a class="btn-line-cs" href="https://lin.ee/ZQuA5zV" target="_blank" rel="noopener noreferrer">
-        💬 聯繫 LINE@ 客服
+        💬 313 LINE@給你問
       </a>
     </div>
 
@@ -1192,16 +1229,60 @@
       return (typeof liff !== "undefined" && typeof liff.isInClient === "function" && liff.isInClient());
     }
 
+    const ADMIN_STORAGE_KEY = "cafe313_admin_preview_v1";
+
+    function syncAdminPreviewFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const adminParam = (params.get("admin") || "").trim().toLowerCase();
+        const devParam = (params.get("dev") || "").trim().toLowerCase();
+
+        if (adminParam === "off" || adminParam === "0" || devParam === "off" || devParam === "0") {
+          localStorage.removeItem(ADMIN_STORAGE_KEY);
+          return;
+        }
+        if (adminParam === "313" || adminParam === "1" || adminParam === "true" || devParam === "1" || devParam === "true") {
+          localStorage.setItem(ADMIN_STORAGE_KEY, "true");
+        }
+      } catch (e) {
+        console.warn("讀取預覽參數略過:", e);
+      }
+    }
+
+    function isAdminPreviewEnabled() {
+      try {
+        return localStorage.getItem(ADMIN_STORAGE_KEY) === "true";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function disableAdminPreview() {
+      try {
+        localStorage.removeItem(ADMIN_STORAGE_KEY);
+      } catch (e) {}
+      enforceMobileLineAccess();
+    }
+
     function isAllowedMobileLineOrder() {
-      return isInsideLineClient() && isMobileDevice();
+      return (isInsideLineClient() && isMobileDevice()) || isAdminPreviewEnabled();
     }
 
     function enforceMobileLineAccess() {
+      syncAdminPreviewFromUrl();
       const invalidBox = document.getElementById("invalid-access-box");
       const storeContent = document.getElementById("storefront-content");
       const bottomBar = document.getElementById("bottom-bar");
+      const adminBar = document.getElementById("admin-preview-bar");
 
-      if (isAllowedMobileLineOrder()) {
+      const inMobileLine = isInsideLineClient() && isMobileDevice();
+      const isAdminMode = !inMobileLine && isAdminPreviewEnabled();
+
+      if (adminBar) {
+        adminBar.classList.toggle("show", isAdminMode);
+      }
+
+      if (inMobileLine || isAdminMode) {
         if (invalidBox) invalidBox.style.display = "none";
         if (storeContent) storeContent.style.display = "block";
         if (bottomBar) bottomBar.style.display = "block";
@@ -1399,8 +1480,12 @@
           await resolveLineUserProfile(true);
         })
         .catch(err => {
-          console.warn("LIFF 初始化失敗，判定為非 LINE@ 環境:", err);
-          enforceMobileLineAccess();
+          console.warn("LIFF 初始化略過（外部／桌機環境）:", err);
+          if (enforceMobileLineAccess()) {
+            updateCustomerFieldRequirement();
+            renderPreBirthdayBanner();
+            fetchMenuFromSheets();
+          }
         });
     };
 
@@ -1711,13 +1796,13 @@
         if (birthdayEligibleQuota > 0) {
           progressHtml = `
             <div class="pre-bday-progress qualified">
-              🎉 已達標！目前咖啡豆金額 <strong>NT$${beanAmount.toLocaleString()}</strong>，可享 <strong>${birthdayEligibleQuota} 份</strong> ${currentMonth} 月壽星禮（送出確認時自由挑選贈品或現折 $100）。
+              🎉 已達標！目前咖啡豆金額 <strong>NT$${beanAmount.toLocaleString()}</strong>，可享 <strong>${birthdayEligibleQuota} 份</strong>「添好韻好禮2選1」（送出確認時自由挑選贈品或現折 $100）。
             </div>
           `;
         } else {
           progressHtml = `
             <div class="pre-bday-progress">
-              📊 目前單筆咖啡豆金額 <strong>NT$${beanAmount.toLocaleString()}</strong>，還差 <strong style="color:#C65102;">NT$${birthdayShortfall.toLocaleString()}</strong> 即可解鎖 1 份 ${currentMonth} 月壽星禮（不含濾紙配件與運費）。
+              📊 目前單筆咖啡豆金額 <strong>NT$${beanAmount.toLocaleString()}</strong>，還差 <strong style="color:#C65102;">NT$${birthdayShortfall.toLocaleString()}</strong> 即可解鎖 1 份「添好韻好禮2選1」（不含濾紙配件與運費）。
             </div>
           `;
         }
@@ -1726,7 +1811,7 @@
       bannerEl.innerHTML = `
         <label class="pre-bday-check">
           <input type="checkbox" ${bdayClaimed ? "checked" : ""} onchange="togglePreBirthdayClaim(this.checked)" />
-          <span class="pre-bday-label">🎂 我是 ${currentMonth} 月壽星，申請壽星禮（單筆咖啡豆滿 $1,500 享好禮 2 選 1）</span>
+          <span class="pre-bday-label">🎂 我是${currentMonth}月壽星，申請「添好韻好禮2選1」</span>
         </label>
         ${progressHtml}
       `;
@@ -1866,10 +1951,10 @@
       const boxEl = document.getElementById("birthday-section");
       if (!boxEl) return;
 
-      const inLine = isInsideLineClient();
+      const canUseBdayFeature = isInsideLineClient() || isAdminPreviewEnabled();
       const refInfo = getTargetReferenceMonth();
 
-      if (!inLine) {
+      if (!canUseBdayFeature) {
         boxEl.innerHTML = `
           <div class="birthday-header">
             <span class="birthday-title">🎂 LINE@ 會員專屬生日禮</span>
@@ -1906,7 +1991,7 @@
           </div>
           <label class="birthday-check-row">
             <input type="checkbox" ${bdayClaimed ? "checked" : ""} onchange="toggleBirthdayClaim(this.checked)" />
-            <span>我是 ${currentMonth} 月壽星，申請壽星禮</span>
+            <span>我是${currentMonth}月壽星，申請「添好韻好禮2選1」</span>
           </label>
           <div style="margin-top:8px;padding:8px 10px;background:#FFFDF9;border:1px solid #ECCAA0;border-radius:8px;font-size:0.8rem;color:#8D3B18;line-height:1.5;">
             ⚠️ <strong>尚未達滿額門檻：</strong>目前單筆咖啡豆金額為 <strong>NT$${beanAmount.toLocaleString()}</strong>，還差 <strong>NT$${shortfall.toLocaleString()}</strong> 即可解鎖 1 份壽星禮（可關閉此視窗返回加選咖啡豆，達標後即可自由挑選濾紙或現折 $100）。
@@ -1990,7 +2075,7 @@
         </div>
         <label class="birthday-check-row">
           <input type="checkbox" ${bdayClaimed ? "checked" : ""} onchange="toggleBirthdayClaim(this.checked)" />
-          <span>申請當月壽星禮（取貨／寄出日須於生日當月內）</span>
+          <span>申請「添好韻好禮2選1」（取貨／寄出日須於生日當月內）</span>
         </label>
         ${detailsHtml}
       `;
@@ -2068,8 +2153,8 @@
 
       renderBirthdaySection(beanAmount, birthdayEligibleQuota, birthdayShortfall);
 
-      const inLine = isInsideLineClient();
-      const isBdayActive = (inLine && bdayClaimed && birthdayEligibleQuota > 0);
+      const canUseBdayFeature = isInsideLineClient() || isAdminPreviewEnabled();
+      const isBdayActive = (canUseBdayFeature && bdayClaimed && birthdayEligibleQuota > 0);
       const activeBdayDiscount = isBdayActive ? (bdayGifts.discount * 100) : 0;
       const activeBdayFilters = isBdayActive ? getBdayFilterBreakdownList() : [];
 
@@ -2229,7 +2314,8 @@
       let birthdayRecordForSheet = "無";
       let activeBdayDiscount = 0;
 
-      if (inLine && bdayClaimed && birthdayEligibleQuota > 0) {
+      const canUseBdayFeature = inLine || isAdminPreviewEnabled();
+      if (canUseBdayFeature && bdayClaimed && birthdayEligibleQuota > 0) {
         const bdayInputEl = document.getElementById("bday-date-input");
         const liveVal = bdayInputEl ? bdayInputEl.value : bdayDateText;
         bdayDateText = liveVal;
@@ -2333,6 +2419,16 @@
       const submitBtn = document.getElementById("btn-submit-order");
       submitBtn.disabled = true;
       submitBtn.innerText = "需求傳送中...";
+
+      if (!inLine && isAdminPreviewEnabled()) {
+        showReceiptFallback(
+          messageText,
+          '🛠️ <strong>店長／桌機預覽模式測試完成</strong>（未寫入正式試算表訂單紀錄，亦未發送至正式 LINE@）。以下為客人端實際送出之確認單預覽：'
+        );
+        submitBtn.disabled = false;
+        submitBtn.innerText = "送出需求給 313 CAFE 確認";
+        return;
+      }
 
       // 同步寫入 Google 試算表「訂單紀錄」（含 LINE UserID 與生日禮明細供會員權益控管）
       await backupOrderToSheets({
