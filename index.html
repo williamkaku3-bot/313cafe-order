@@ -1868,9 +1868,9 @@
       } else {
         let tags = [];
         if (isFreeShipping) {
-          tags.push(`<span class="free-ship-badge">✓ 達 7-11 免運</span>`);
-        } else if (beanCount === 1) {
-          tags.push(`<span>再加 1 包豆享 7-11 免運</span>`);
+          tags.push(`<span class="free-ship-badge">✓ 7-11 免運 $0</span>`);
+        } else {
+          tags.push(`<span>7-11 運費 +$40（滿2包豆免運）</span>`);
         }
         if (savedAmount > 0) {
           tags.push(`<span class="discount-badge">加購省 $${savedAmount}</span>`);
@@ -2412,7 +2412,7 @@
           : "未滿2包咖啡豆，運費 NT$40";
         deliveryText = `7-11 店到店（${shipStatus}｜確認後提供專屬 7-11 下單網址，請於 24 小時內完成下單）`;
         amountLines.push(`🚚 7-11 運費：${isFreeShipping ? "NT$0（免運）" : "NT$40"}`);
-        amountLines.push(`💰 需求預估總金額：NT$${grandTotal.toLocaleString()}`);
+        amountLines.push(`💰 需求預估總金額（含運）：NT$${grandTotal.toLocaleString()}`);
         footerNote = "※ 送出後，所有需求皆需經確認方始進行（不代表即時成立）。預設原豆出貨；如需代客磨粉須完成預付後始進行研磨。優惠資格以實際寄出日為準，本店保留接單與活動最終核定之權利。";
       } else {
         deliveryText = `店面自取（預計自取日：${pickupDate}）\n📍 地點：台北市基隆路二段19-1號（捷運信義線 101大樓站2號出口／週一~週五 08:00~16:00）`;
