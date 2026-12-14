@@ -1013,7 +1013,7 @@
       <div class="promo-row">
         <span>🎂</span>
         <span>
-          <strong>當月壽星，單筆咖啡豆滿額 NT$1,500，享「添好韻好禮2選1」（多買多送）！</strong><br>
+          <strong id="promo-bday-headline">12月壽星，單筆咖啡豆滿額 NT$1,500，享「添好韻好禮2選1」（多買多送）！</strong><br>
           1. <strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
           2. 限加入 <strong>LINE@ 壽星訂購</strong>，<strong>取貨／寄出日須於生日當月內</strong>。<br>
           3. 壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。
@@ -1783,7 +1783,15 @@
       };
     }
 
+    function updatePromoBannerBirthdayHeadline() {
+      const headlineEl = document.getElementById("promo-bday-headline");
+      if (!headlineEl) return;
+      const currentMonth = getTaiwanNow().getUTCMonth() + 1;
+      headlineEl.innerText = `${currentMonth}月壽星，單筆咖啡豆滿額 NT$1,500，享「添好韻好禮2選1」（多買多送）！`;
+    }
+
     function renderPreBirthdayBanner() {
+      updatePromoBannerBirthdayHeadline();
       const bannerEl = document.getElementById("pre-bday-banner");
       if (!bannerEl) return;
 
@@ -1975,21 +1983,33 @@
 
       const currentMonth = getTaiwanNow().getUTCMonth() + 1;
 
+      // 選項 B：未勾選壽星禮時，確認頁僅保留單行精簡勾選列，版面清爽不干擾
+      if (!bdayClaimed) {
+        resetBdayGifts();
+        boxEl.innerHTML = `
+          <label class="birthday-check-row" style="margin-top:0;padding-top:0;border-top:none;">
+            <input type="checkbox" onchange="toggleBirthdayClaim(this.checked)" />
+            <span>🎂 我是${currentMonth}月壽星，申請「添好韻好禮2選1」</span>
+          </label>
+        `;
+        return;
+      }
+
       if (quota <= 0) {
         resetBdayGifts();
         boxEl.innerHTML = `
           <div class="birthday-header">
-            <span class="birthday-title">🎂 ${currentMonth} 月壽星專屬生日禮</span>
+            <span class="birthday-title">🎂 ${currentMonth}月壽星專屬生日禮</span>
             <span class="birthday-badge">單筆咖啡豆滿 $1,500</span>
           </div>
           <div class="birthday-desc">
-            <strong>當月壽星，單筆咖啡豆滿額 NT$1,500，享壽星禮 2 選 1（多買多送）！</strong><br>
-            1. 壽星禮：<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
+            <strong>${currentMonth}月壽星，單筆咖啡豆滿額 NT$1,500，享「添好韻好禮2選1」（多買多送）！</strong><br>
+            1. <strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
             2. 限加入 <strong>LINE@ 壽星訂購</strong>，<strong>取貨／寄出日須於生日當月內</strong>。<br>
             3. 壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。
           </div>
           <label class="birthday-check-row">
-            <input type="checkbox" ${bdayClaimed ? "checked" : ""} onchange="toggleBirthdayClaim(this.checked)" />
+            <input type="checkbox" checked onchange="toggleBirthdayClaim(this.checked)" />
             <span>我是${currentMonth}月壽星，申請「添好韻好禮2選1」</span>
           </label>
           <div style="margin-top:8px;padding:8px 10px;background:#FFFDF9;border:1px solid #ECCAA0;border-radius:8px;font-size:0.8rem;color:#8D3B18;line-height:1.5;">
@@ -2030,51 +2050,48 @@
         `;
       }).join("");
 
-      let detailsHtml = "";
-      if (bdayClaimed) {
-        detailsHtml = `
-          <div class="birthday-details">
-            <label class="bday-sub-label">請填寫壽星本人國曆生日（月／日）*：</label>
-            <input type="text" class="bday-input" id="bday-date-input" value="${bdayDateText}" oninput="updateBdayDate(this.value)" placeholder="例如：12/15（限國曆生日，須與取貨／寄出同月）" />
-            <div style="font-size:0.75rem;color:#8D3B18;margin:-6px 0 8px;">※ ${alignRuleNote}</div>
+      const detailsHtml = `
+        <div class="birthday-details">
+          <label class="bday-sub-label">請填寫壽星本人國曆生日（月／日）*：</label>
+          <input type="text" class="bday-input" id="bday-date-input" value="${bdayDateText}" oninput="updateBdayDate(this.value)" placeholder="例如：12/15（限國曆生日，須與取貨／寄出同月）" />
+          <div style="font-size:0.75rem;color:#8D3B18;margin:-6px 0 8px;">※ ${alignRuleNote}</div>
 
-            <label class="bday-sub-label">好禮 2 選 1 分配（共可選 ${quota} 份，多買多送）：</label>
-            ${filterRowsHtml}
-            <div class="bday-alloc-row">
-              <div class="bday-option-text">
-                <span>💰 選項 2：訂單金額現折 NT$100</span>
-                <span class="bday-option-sub">直接折抵本筆訂單總金額（份）</span>
-              </div>
-              <div class="bday-stepper">
-                <button type="button" onclick="adjustBdayOption('discount', -1)" ${bdayGifts.discount === 0 ? "disabled" : ""}>−</button>
-                <span>${bdayGifts.discount}</span>
-                <button type="button" onclick="adjustBdayOption('discount', 1)" ${remaining === 0 ? "disabled" : ""}>+</button>
-              </div>
+          <label class="bday-sub-label">「添好韻好禮2選1」分配（共可選 ${quota} 份，多買多送）：</label>
+          ${filterRowsHtml}
+          <div class="bday-alloc-row">
+            <div class="bday-option-text">
+              <span>💰 選項 2：訂單金額現折 NT$100</span>
+              <span class="bday-option-sub">直接折抵本筆訂單總金額（份）</span>
             </div>
-            <span class="bday-quota-status ${remaining === 0 ? "done" : ""}">
-              ${remaining === 0
-                ? `✓ 已選滿 ${quota} 份生日好禮！`
-                : `尚有 ${remaining} 份好禮可選擇（請按 + 分配）`}
-            </span>
-            <span class="bday-fallback-note">※ 聲明：限加入 LINE@ 壽星本人訂購（同一帳號限登錄一組生日月份，必要時須出示證件核對）；壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。</span>
+            <div class="bday-stepper">
+              <button type="button" onclick="adjustBdayOption('discount', -1)" ${bdayGifts.discount === 0 ? "disabled" : ""}>−</button>
+              <span>${bdayGifts.discount}</span>
+              <button type="button" onclick="adjustBdayOption('discount', 1)" ${remaining === 0 ? "disabled" : ""}>+</button>
+            </div>
           </div>
-        `;
-      }
+          <span class="bday-quota-status ${remaining === 0 ? "done" : ""}">
+            ${remaining === 0
+              ? `✓ 已選滿 ${quota} 份生日好禮！`
+              : `尚有 ${remaining} 份好禮可選擇（請按 + 分配）`}
+          </span>
+          <span class="bday-fallback-note">※ 聲明：限加入 LINE@ 壽星本人訂購（同一帳號限登錄一組生日月份，必要時須出示證件核對）；壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。</span>
+        </div>
+      `;
 
       boxEl.innerHTML = `
         <div class="birthday-header">
-          <span class="birthday-title">🎂 LINE@ 會員專屬生日禮</span>
+          <span class="birthday-title">🎂 ${currentMonth}月壽星專屬生日禮</span>
           <span class="birthday-badge">已達標・可享 ${quota} 份</span>
         </div>
         <div class="birthday-desc">
-          <strong>當月壽星，單筆咖啡豆已達滿額 NT$${beanAmount.toLocaleString()}，享壽星禮 2 選 1 共 ${quota} 份（多買多送）！</strong><br>
-          1. 壽星禮：<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
+          <strong>${currentMonth}月壽星，單筆咖啡豆已達滿額 NT$${beanAmount.toLocaleString()}，享「添好韻好禮2選1」共 ${quota} 份（多買多送）！</strong><br>
+          1. <strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
           2. 限加入 <strong>LINE@ 壽星訂購</strong>，<strong>取貨／寄出日須於生日當月內</strong>。<br>
           3. 壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。
         </div>
         <label class="birthday-check-row">
-          <input type="checkbox" ${bdayClaimed ? "checked" : ""} onchange="toggleBirthdayClaim(this.checked)" />
-          <span>申請「添好韻好禮2選1」（取貨／寄出日須於生日當月內）</span>
+          <input type="checkbox" checked onchange="toggleBirthdayClaim(this.checked)" />
+          <span>我是${currentMonth}月壽星，申請「添好韻好禮2選1」（取貨／寄出日須於生日當月內）</span>
         </label>
         ${detailsHtml}
       `;
