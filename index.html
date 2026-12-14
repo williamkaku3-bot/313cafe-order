@@ -1705,8 +1705,9 @@
 
       let totalQty = 0;
       let beanAmount = 0; // 僅計算單筆咖啡豆正價金額（生日禮滿額基準，不含濾紙配件、運費及任何折抵）
-      let totalAmount = 0;
-      let savedAmount = 0;
+      let originalTotalAmount = 0; // 所有商品原價小計（未扣濾紙加購優惠前）
+      let totalAmount = 0; // 扣濾紙加購優惠後商品金額
+      let savedAmount = 0; // 濾紙加購優惠折抵總額
 
       // 先預算出每款加購濾紙的優惠名額（優先把有限的加購額度配給「單包折價幅度最大」的濾紙，對客人最有利）
       const selectedAccessories = catalog
@@ -1735,6 +1736,8 @@
         const qty = cart[item.id] || 0;
         if (qty > 0) {
           totalQty += qty;
+          const originalSub = item.price * qty;
+          originalTotalAmount += originalSub;
 
           if (item.category === "accessory") {
             const promoPrice = getAccessoryPromoPrice(item);
@@ -1742,23 +1745,17 @@
             const regularQty = qty - promoQty;
 
             const sub = (promoQty * promoPrice) + (regularQty * item.price);
+            const itemSaving = promoQty * Math.max(0, item.price - promoPrice);
             totalAmount += sub;
-            savedAmount += promoQty * Math.max(0, item.price - promoPrice);
-
-            let breakdown = "";
-            if (promoQty > 0 && regularQty > 0) {
-              breakdown = `加購優惠 ${promoQty} 包 ($${promoPrice}) + 原價 ${regularQty} 包 ($${item.price})`;
-            } else if (promoQty > 0) {
-              breakdown = `加購優惠價 $${promoPrice}/包`;
-            } else if (promoPrice < item.price) {
-              breakdown = `原價 $${item.price}/包（無搭購或已滿加購額度）`;
-            }
+            savedAmount += itemSaving;
 
             lines.push({
               name: item.name,
               qty: qty,
+              originalSubtotal: originalSub,
               subtotal: sub,
-              breakdown: breakdown,
+              promoQty: promoQty,
+              itemSaving: itemSaving,
               hasPromo: promoQty > 0
             });
           } else {
@@ -1770,8 +1767,10 @@
             lines.push({
               name: item.name,
               qty: qty,
+              originalSubtotal: originalSub,
               subtotal: sub,
-              breakdown: "",
+              promoQty: 0,
+              itemSaving: 0,
               hasPromo: false
             });
           }
@@ -1788,6 +1787,7 @@
         birthdayEligibleQuota,
         birthdayShortfall,
         isFreeShipping,
+        originalTotalAmount,
         totalAmount,
         savedAmount,
         lines
@@ -2172,6 +2172,7 @@
         beanAmount,
         birthdayEligibleQuota,
         birthdayShortfall,
+        originalTotalAmount,
         totalAmount,
         savedAmount,
         isFreeShipping,
@@ -2185,37 +2186,43 @@
       const activeBdayDiscount = isBdayActive ? (bdayGifts.discount * 100) : 0;
       const activeBdayFilters = isBdayActive ? getBdayFilterBreakdownList() : [];
 
+      const discountedGoodsSubtotal = Math.max(0, totalAmount - activeBdayDiscount);
+      const hasAnyGoodsDiscount = (savedAmount > 0 || activeBdayDiscount > 0);
+
       const is711 = (method === "7-11 店到店");
       const shippingFee = is711 ? (isFreeShipping ? 0 : 40) : 0;
-      const grandTotal = Math.max(0, totalAmount - activeBdayDiscount + shippingFee);
+      const grandTotal = Math.max(0, discountedGoodsSubtotal + shippingFee);
 
+      // 1. 商品明細（全數以原價呈現，不顯示加購優惠副標）
       let html = lines.map(l => `
         <div class="order-line">
           <div>
             <span>${l.name} × ${l.qty}</span>
-            ${l.breakdown ? `<span class="order-line-sub">${l.breakdown}</span>` : ""}
           </div>
-          <strong>NT$${l.subtotal.toLocaleString()}</strong>
+          <strong>NT$${l.originalSubtotal.toLocaleString()}</strong>
         </div>
       `).join("");
 
+      // 2. 商品原價小計
       html += `
         <hr style="border:none;border-top:1px dashed #D5C8BC;margin:8px 0;">
         <div class="order-line" style="font-size:0.88rem;color:#5D4037;">
-          <span>商品小計</span>
-          <strong>NT$${totalAmount.toLocaleString()}</strong>
+          <span>商品原價小計</span>
+          <strong>NT$${originalTotalAmount.toLocaleString()}</strong>
         </div>
       `;
 
+      // 3. 濾紙加購優惠折抵（若有）
       if (savedAmount > 0) {
         html += `
           <div class="order-line" style="font-size:0.86rem;color:#2E7D32;margin-top:4px;">
-            <span>🎁 濾紙加購優惠（已折抵）</span>
+            <span>🎁 濾紙加購優惠</span>
             <strong>- NT$${savedAmount.toLocaleString()}</strong>
           </div>
         `;
       }
 
+      // 4. 會員生日禮贈品／折抵（若有）
       activeBdayFilters.forEach(filterLine => {
         html += `
           <div class="order-line" style="font-size:0.85rem;color:#8C3D00;margin-top:4px;">
@@ -2234,23 +2241,36 @@
         `;
       }
 
+      // 5. 若有任一商品折扣，清楚列出折抵後商品小計
+      if (hasAnyGoodsDiscount) {
+        html += `
+          <div class="order-line" style="font-size:0.88rem;color:#3E2723;margin-top:6px;padding-top:6px;border-top:1px dashed #E4D8CC;">
+            <span><strong>折抵後商品小計</strong></span>
+            <strong>NT$${discountedGoodsSubtotal.toLocaleString()}</strong>
+          </div>
+        `;
+      }
+
+      // 6. 運費與免運折抵（7-11 店到店先列 40.-，達免運再列 -40）
       if (is711) {
+        html += `
+          <div class="order-line" style="font-size:0.86rem;color:#5D4037;margin-top:6px;">
+            <span>🚚 7-11 店到店運費</span>
+            <strong>+ NT$40</strong>
+          </div>
+        `;
         if (isFreeShipping) {
           html += `
-            <div class="order-line" style="font-size:0.86rem;color:#5D4037;margin-top:4px;">
-              <span>🚚 7-11 店到店運費</span>
-              <strong>+ NT$40</strong>
-            </div>
             <div class="order-line" style="font-size:0.86rem;color:#2E7D32;margin-top:4px;">
-              <span>🚚 運費優惠折抵（滿 2 包咖啡豆免運）</span>
+              <span>🚚 免運優惠折抵（單筆滿 2 包咖啡豆）</span>
               <strong>- NT$40</strong>
             </div>
           `;
         } else {
           html += `
-            <div class="order-line" style="font-size:0.86rem;color:#C65102;margin-top:4px;">
-              <span>🚚 7-11 到付運費（未滿 2 包咖啡豆）</span>
-              <strong>+ NT$40</strong>
+            <div class="order-line" style="font-size:0.78rem;color:#C65102;margin-top:2px;">
+              <span>（未滿 2 包咖啡豆，尚無免運折抵）</span>
+              <span></span>
             </div>
           `;
         }
@@ -2354,6 +2374,7 @@
       const {
         beanAmount,
         birthdayEligibleQuota,
+        originalTotalAmount,
         totalAmount,
         savedAmount,
         isFreeShipping,
@@ -2412,25 +2433,29 @@
         birthdayRecordForSheet = `國曆壽星(${cleanBday})：${giftDetailStr}`;
       }
 
+      const discountedGoodsSubtotal = Math.max(0, totalAmount - activeBdayDiscount);
+      const hasAnyGoodsDiscount = (savedAmount > 0 || activeBdayDiscount > 0);
       const is711 = (deliveryMethod === "7-11 店到店");
       const shippingFee = is711 ? (isFreeShipping ? 0 : 40) : 0;
-      const grandTotal = Math.max(0, totalAmount - activeBdayDiscount + shippingFee);
+      const grandTotal = Math.max(0, discountedGoodsSubtotal + shippingFee);
 
       const itemText = lines.map((l, idx) => {
-        const subTag = l.breakdown ? `｜${l.breakdown}` : "";
-        return `${idx + 1}. ${l.name} × ${l.qty} ($${l.subtotal}${subTag})`;
+        return `${idx + 1}. ${l.name} × ${l.qty}（原價 NT$${l.originalSubtotal.toLocaleString()}）`;
       }).join("\n");
 
       let deliveryText = "";
       let amountLines = [];
       let footerNote = "";
 
-      amountLines.push(`📦 商品小計：NT$${totalAmount.toLocaleString()}`);
+      amountLines.push(`📦 商品原價小計：NT$${originalTotalAmount.toLocaleString()}`);
       if (savedAmount > 0) {
-        amountLines.push(`🎁 濾紙加購優惠（已折抵）：- NT$${savedAmount.toLocaleString()}`);
+        amountLines.push(`🎁 濾紙加購優惠：- NT$${savedAmount.toLocaleString()}`);
       }
       if (activeBdayDiscount > 0) {
         amountLines.push(`🎂 生日禮折抵：- NT$${activeBdayDiscount.toLocaleString()}`);
+      }
+      if (hasAnyGoodsDiscount) {
+        amountLines.push(`🧾 折抵後商品小計：NT$${discountedGoodsSubtotal.toLocaleString()}`);
       }
 
       if (is711) {
@@ -2438,11 +2463,9 @@
           ? "享單筆咖啡豆任選2包免運"
           : "未滿2包咖啡豆，運費 NT$40";
         deliveryText = `7-11 店到店（${shipStatus}｜確認後提供專屬 7-11 下單網址，請於 24 小時內完成下單）`;
+        amountLines.push(`🚚 7-11 店到店運費：+ NT$40`);
         if (isFreeShipping) {
-          amountLines.push(`🚚 7-11 店到店運費：+ NT$40`);
-          amountLines.push(`🚚 運費優惠折抵（滿 2 包咖啡豆免運）：- NT$40`);
-        } else {
-          amountLines.push(`🚚 7-11 到付運費：+ NT$40`);
+          amountLines.push(`🚚 免運優惠折抵（滿 2 包咖啡豆）：- NT$40`);
         }
         amountLines.push(`💰 需求預估總金額（含運）：NT$${grandTotal.toLocaleString()}`);
         footerNote = "※ 送出後，所有需求皆需經確認方始進行（不代表即時成立）。預設原豆出貨；如需代客磨粉須完成預付後始進行研磨。優惠資格以實際寄出日為準，本店保留接單與活動最終核定之權利。";
