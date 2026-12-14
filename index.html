@@ -1013,7 +1013,7 @@
       <div class="promo-row">
         <span>🎂</span>
         <span>
-          <strong id="promo-bday-headline">12月壽星，單筆咖啡豆滿額 NT$1,500，享「添好韻好禮2選1」（多買多送）！</strong><br>
+          <strong id="promo-bday-headline">12月壽星，單筆咖啡豆滿額 NT$1,500，享「添好韻好禮2選1」！</strong><br>
           1. <strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
           2. 限加入 <strong>LINE@ 壽星訂購</strong>，<strong>取貨／寄出日須於生日當月內</strong>。<br>
           3. 壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。
@@ -1260,6 +1260,16 @@
       try {
         localStorage.removeItem(ADMIN_STORAGE_KEY);
       } catch (e) {}
+      try {
+        if (window.history && typeof window.history.replaceState === "function") {
+          const url = new URL(window.location.href);
+          url.searchParams.delete("admin");
+          url.searchParams.delete("dev");
+          window.history.replaceState({}, document.title, url.toString());
+        }
+      } catch (e) {
+        console.warn("清除網址預覽參數略過:", e);
+      }
       enforceMobileLineAccess();
     }
 
@@ -1787,7 +1797,7 @@
       const headlineEl = document.getElementById("promo-bday-headline");
       if (!headlineEl) return;
       const currentMonth = getTaiwanNow().getUTCMonth() + 1;
-      headlineEl.innerText = `${currentMonth}月壽星，單筆咖啡豆滿額 NT$1,500，享「添好韻好禮2選1」（多買多送）！`;
+      headlineEl.innerText = `${currentMonth}月壽星，單筆咖啡豆滿額 NT$1,500，享「添好韻好禮2選1」！`;
     }
 
     function renderPreBirthdayBanner() {
@@ -1818,7 +1828,7 @@
       bannerEl.innerHTML = `
         <label class="pre-bday-check">
           <input type="checkbox" ${bdayClaimed ? "checked" : ""} onchange="togglePreBirthdayClaim(this.checked)" />
-          <span class="pre-bday-label">🎂 我是${currentMonth}月壽星，申請「添好韻好禮2選1」</span>
+          <span class="pre-bday-label">🎂 我是${currentMonth}月壽星，申請「添好韻好禮2選1」多買多送!</span>
         </label>
         ${progressHtml}
       `;
@@ -1989,7 +1999,7 @@
         boxEl.innerHTML = `
           <label class="birthday-check-row" style="margin-top:0;padding-top:0;border-top:none;">
             <input type="checkbox" onchange="toggleBirthdayClaim(this.checked)" />
-            <span>🎂 我是${currentMonth}月壽星，申請「添好韻好禮2選1」</span>
+            <span>🎂 我是${currentMonth}月壽星，申請「添好韻好禮2選1」多買多送!</span>
           </label>
         `;
         return;
@@ -2010,7 +2020,7 @@
           </div>
           <label class="birthday-check-row">
             <input type="checkbox" checked onchange="toggleBirthdayClaim(this.checked)" />
-            <span>我是${currentMonth}月壽星，申請「添好韻好禮2選1」</span>
+            <span>我是${currentMonth}月壽星，申請「添好韻好禮2選1」多買多送!</span>
           </label>
           <div style="margin-top:8px;padding:8px 10px;background:#FFFDF9;border:1px solid #ECCAA0;border-radius:8px;font-size:0.8rem;color:#8D3B18;line-height:1.5;">
             ⚠️ <strong>尚未達滿額門檻：</strong>目前單筆咖啡豆金額為 <strong>NT$${beanAmount.toLocaleString()}</strong>，還差 <strong>NT$${shortfall.toLocaleString()}</strong> 即可解鎖 1 份壽星禮（可關閉此視窗返回加選咖啡豆，達標後即可自由挑選濾紙或現折 $100）。
@@ -2091,7 +2101,7 @@
         </div>
         <label class="birthday-check-row">
           <input type="checkbox" checked onchange="toggleBirthdayClaim(this.checked)" />
-          <span>我是${currentMonth}月壽星，申請「添好韻好禮2選1」（取貨／寄出日須於生日當月內）</span>
+          <span>我是${currentMonth}月壽星，申請「添好韻好禮2選1」多買多送!（取貨／寄出日須於生日當月內）</span>
         </label>
         ${detailsHtml}
       `;
