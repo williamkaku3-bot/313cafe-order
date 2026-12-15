@@ -1233,16 +1233,12 @@
     let bdayGifts = {
       v60_01: 0,
       v60_02: 0,
-      fan_102: 0,
-      fan_103: 0,
       discount: 0
     };
 
     const BDAY_FILTER_OPTIONS = [
       { key: "v60_01", title: "HARIO V60 濾紙 01型", sub: "1~2人份（包）" },
-      { key: "v60_02", title: "HARIO V60 濾紙 02型", sub: "1~4人份（包）" },
-      { key: "fan_102", title: "扇形濾紙 S 號 (102)", sub: "1~2人份（包）" },
-      { key: "fan_103", title: "扇形濾紙 L 號 (103)", sub: "2~4人份（包）" }
+      { key: "v60_02", title: "HARIO V60 濾紙 02型", sub: "1~4人份（包）" }
     ];
 
     function setRoastFilter(filterKey) {
@@ -2087,8 +2083,6 @@
       return (
         (bdayGifts.v60_01 || 0) +
         (bdayGifts.v60_02 || 0) +
-        (bdayGifts.fan_102 || 0) +
-        (bdayGifts.fan_103 || 0) +
         (bdayGifts.discount || 0)
       );
     }
@@ -2097,8 +2091,6 @@
       bdayGifts = {
         v60_01: 0,
         v60_02: 0,
-        fan_102: 0,
-        fan_103: 0,
         discount: 0
       };
     }
@@ -2109,7 +2101,7 @@
         return;
       }
       // 若額度縮水，依序保留目前選項至總額度上限為止；預設保持 0 讓客人自由點 + 挑選贈品或折抵
-      const keys = ["discount", "v60_02", "v60_01", "fan_102", "fan_103"];
+      const keys = ["discount", "v60_02", "v60_01"];
       let remain = quota;
       keys.forEach(k => {
         const cur = bdayGifts[k] || 0;
@@ -2155,8 +2147,6 @@
       const list = [];
       if (bdayGifts.v60_01 > 0) list.push(`HARIO V60 濾紙 01型 × ${bdayGifts.v60_01} 包`);
       if (bdayGifts.v60_02 > 0) list.push(`HARIO V60 濾紙 02型 × ${bdayGifts.v60_02} 包`);
-      if (bdayGifts.fan_102 > 0) list.push(`扇形濾紙 S 號(102) × ${bdayGifts.fan_102} 包`);
-      if (bdayGifts.fan_103 > 0) list.push(`扇形濾紙 L 號(103) × ${bdayGifts.fan_103} 包`);
       return list;
     }
 
