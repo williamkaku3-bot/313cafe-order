@@ -1546,139 +1546,52 @@
         });
     };
 
-    const DECEMBER_BEAN_TEMPLATES = [
-      {
-            "id": "dec-1",
-            "category": "bean",
-            "name": "1.哥倫比亞 克菈菈莊園【南島熱浪】",
-            "origin": "哥倫比亞・Villa Clara",
-            "process": "特殊處理",
-            "roast": "淺+烘焙",
-            "flavor": "百香果、荔枝、甜橙、水蜜桃、鳳梨",
-            "price": 880
-      },
-      {
-            "id": "dec-2",
-            "category": "bean",
-            "name": "2.衣索比亞 谷吉 罕貝拉瓦米娜 G1",
-            "origin": "衣索比亞・谷吉罕貝拉",
-            "process": "水洗",
-            "roast": "淺+烘焙",
-            "flavor": "白花、黃檸檬、蔗甜、白桃果茶",
-            "matchKeys": [
-                  "罕貝拉",
-                  "谷吉"
-            ]
-      },
-      {
-            "id": "dec-3",
-            "category": "bean",
-            "name": "3.衣索比亞 耶加雪菲 花舞 G1",
-            "origin": "衣索比亞・耶加雪菲",
-            "process": "日曬",
-            "roast": "淺+烘焙",
-            "flavor": "水蜜桃、藍莓、草莓、茉莉香",
-            "matchKeys": [
-                  "花舞",
-                  "耶加雪菲"
-            ]
-      },
-      {
-            "id": "dec-4",
-            "category": "bean",
-            "name": "4.衣索比亞 古吉 哈洛阿達瑪 G1",
-            "origin": "衣索比亞・古吉",
-            "process": "水洗",
-            "roast": "淺+烘焙",
-            "flavor": "花香、橘汁、桃子、清新順口",
-            "matchKeys": [
-                  "哈洛阿達瑪",
-                  "古吉"
-            ]
-      },
-      {
-            "id": "dec-5",
-            "category": "bean",
-            "name": "5.肯亞 涅里 蜂蜜 Top AA",
-            "origin": "肯亞・涅里",
-            "process": "水洗",
-            "roast": "淺++",
-            "flavor": "莓果、杏桃、焦糖、柚香",
-            "price": 450
-      },
-      {
-            "id": "dec-6",
-            "category": "bean",
-            "name": "6.烏干達 魯文佐里山脈 卡榭榭",
-            "origin": "烏干達・魯文佐里山脈",
-            "process": "日曬",
-            "roast": "中深烘焙",
-            "flavor": "濃郁厚實、莓果、堅果、焦糖甜感、巧克力",
-            "matchKeys": [
-                  "卡榭榭",
-                  "烏干達"
-            ]
-      },
-      {
-            "id": "dec-7",
-            "category": "bean",
-            "name": "7.瓜地馬拉 安提瓜 花神",
-            "origin": "瓜地馬拉・安提瓜",
-            "process": "水洗",
-            "roast": "中++烘焙",
-            "flavor": "奶油、太妃糖、堅果、巧克力苦甜",
-            "matchKeys": [
-                  "花神",
-                  "瓜地馬拉"
-            ]
-      }
-];
+    function buildDynamicCatalog(remoteItems) {
+      const items = Array.isArray(remoteItems) ? remoteItems : [];
+      const beans = [];
+      const accessories = [];
 
-    function resolveDecemberBeanPrice(tpl, remoteItems) {
-      if (typeof tpl.price === "number" && tpl.price > 0) {
-        return tpl.price;
-      }
-      const keys = Array.isArray(tpl.matchKeys) ? tpl.matchKeys : [];
-      for (let i = 0; i < keys.length; i++) {
-        const kw = keys[i];
-        const found = (remoteItems || []).find(it =>
-          it.category === "bean" &&
-          String(it.name || "").includes(kw) &&
-          typeof Number(it.price) === "number" &&
-          Number(it.price) > 0
-        );
-        if (found) {
-          return Number(found.price);
+      items.forEach((it, idx) => {
+        if (!it || !it.name) return;
+        const cleanName = String(it.name).trim();
+        const isAcc = (it.category === "accessory");
+        if (isAcc) {
+          accessories.push({
+            id: it.id || `sheet-acc-${idx + 1}`,
+            category: "accessory",
+            name: cleanName,
+            origin: it.origin || "",
+            process: it.process || "",
+            roast: it.roast || "",
+            flavor: it.flavor || "",
+            temp: it.temp || "",
+            mood: it.mood || "",
+            recommend: it.recommend !== undefined ? it.recommend : false,
+            price: Number(it.price) || 0,
+            promoPrice: it.promoPrice !== undefined && it.promoPrice !== "" ? Number(it.promoPrice) : undefined,
+            stock: it.stock !== undefined ? it.stock : ""
+          });
+        } else {
+          const beanIndex = beans.length + 1;
+          const displayName = /^\d+\./.test(cleanName) ? cleanName : `${beanIndex}.${cleanName}`;
+          beans.push({
+            id: it.id || `sheet-bean-${beanIndex}`,
+            category: "bean",
+            name: displayName,
+            origin: it.origin || "",
+            process: it.process || "",
+            roast: it.roast || "",
+            flavor: it.flavor || "",
+            temp: it.temp || "",
+            mood: it.mood || "",
+            recommend: it.recommend !== undefined ? it.recommend : (beanIndex === 1),
+            price: Number(it.price) || 0,
+            stock: it.stock !== undefined ? it.stock : ""
+          });
         }
-      }
-      return 450;
-    }
-
-    function buildDecemberCatalog(remoteItems) {
-      const remoteBeans = (remoteItems || []).filter(it => it.category === "bean");
-      const accessories = (remoteItems || []).filter(it => it.category === "accessory");
-
-      const decBeans = DECEMBER_BEAN_TEMPLATES.map((tpl, idx) => {
-        const keys = Array.isArray(tpl.matchKeys) ? tpl.matchKeys : [];
-        const matchedRemote = remoteBeans.find(rb =>
-          keys.some(kw => String(rb.name || "").includes(kw))
-        );
-        return {
-          id: tpl.id || `dec-bean-${idx + 1}`,
-          category: "bean",
-          name: tpl.name,
-          origin: tpl.origin || (matchedRemote && matchedRemote.origin) || "",
-          process: tpl.process || (matchedRemote && matchedRemote.process) || "",
-          roast: tpl.roast || (matchedRemote && matchedRemote.roast) || "",
-          flavor: tpl.flavor || (matchedRemote && matchedRemote.flavor) || "",
-          mood: (matchedRemote && matchedRemote.mood) || "",
-          recommend: (matchedRemote && matchedRemote.recommend) || false,
-          price: resolveDecemberBeanPrice(tpl, remoteBeans),
-          stock: matchedRemote && matchedRemote.stock !== undefined ? matchedRemote.stock : ""
-        };
       });
 
-      return [...decBeans, ...accessories];
+      return [...beans, ...accessories];
     }
 
     async function fetchMenuFromSheets() {
@@ -1688,7 +1601,7 @@
         const data = await res.json();
         if (data.status === "success") {
           const remoteItems = data.items || [];
-          catalog = buildDecemberCatalog(remoteItems);
+          catalog = buildDynamicCatalog(remoteItems);
           if (Array.isArray(data.holidays)) {
             customHolidays = data.holidays;
             populateBusinessDays();
