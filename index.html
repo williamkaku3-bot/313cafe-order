@@ -836,6 +836,53 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    .urgent-hours-highlight {
+      display: inline-block;
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #B71C1C;
+      background-color: #FFEBEE;
+      border: 1px solid #EF9A9A;
+      border-radius: 6px;
+      padding: 0 6px;
+      margin: 0 2px;
+      letter-spacing: 0.5px;
+    }
+
+    .bday-celebrate-popup {
+      display: none;
+      text-align: center;
+      background: linear-gradient(135deg, #FFF7EC 0%, #FFE8CC 100%);
+      border: 1.5px solid #E8B878;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      animation: cakePop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .bday-celebrate-popup.show {
+      display: block;
+    }
+
+    .bday-cake-emoji {
+      font-size: 2.8rem;
+      line-height: 1.1;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .bday-cake-caption {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #8C3D00;
+    }
+
+    @keyframes cakePop {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
     .invalid-access-card {
       background: #FFFFFF;
       border: 2px solid #E57373;
@@ -1115,7 +1162,7 @@
 
         <div class="form-group">
           <label for="order-note">備註欄</label>
-          <textarea id="order-note" placeholder="如：其他自取日期說明、或7-11寄送如需代客磨粉請填寫沖煮器材（須預付）"></textarea>
+          <textarea id="order-note" placeholder="如需收據、其他自取日期，或代客研磨須註明沖煮器材，請留言。"></textarea>
         </div>
 
         <div class="submit-disclaimer">
@@ -1129,6 +1176,10 @@
       </div>
 
       <div class="receipt-view" id="receipt-view">
+        <div class="bday-celebrate-popup" id="bday-celebrate-popup">
+          <span class="bday-cake-emoji">🎂</span>
+          <span class="bday-cake-caption">壽星專屬好禮已登錄・祝您生日快樂！</span>
+        </div>
         <div class="receipt-title" id="receipt-title">✅ 需求明細已留存</div>
         <div class="receipt-sub" id="receipt-sub">
           已為您自動複製完整需求明細。請點下方按鈕前往 <strong>313 CAFE LINE@（@ily7099d）</strong> 聊天室直接貼上傳送（需經確認方始進行）。
@@ -2146,13 +2197,18 @@
       document.getElementById("checkout-modal").classList.remove("open");
     }
 
-    function showReceiptFallback(messageText, reasonText) {
+    function showReceiptFallback(messageText, reasonText, showBirthdayCake = false) {
       lastGeneratedMessage = messageText;
       const formBody = document.getElementById("checkout-form-body");
       const receiptView = document.getElementById("receipt-view");
       const receiptTitle = document.getElementById("receipt-title");
       const receiptSub = document.getElementById("receipt-sub");
       const receiptPre = document.getElementById("receipt-pre");
+      const cakePopup = document.getElementById("bday-celebrate-popup");
+
+      if (cakePopup) {
+        cakePopup.classList.toggle("show", Boolean(showBirthdayCake));
+      }
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(messageText).catch(() => {});
@@ -2270,12 +2326,12 @@
         }
       }
 
-      // 3. 生日禮贈品列（免費贈送）
+      // 3. 生日禮贈品列（顯示 NT$0）
       activeBdayFilters.forEach(filterLine => {
         html += `
           <div class="order-line" style="font-size:0.85rem;color:#8C3D00;margin-top:6px;">
             <span>🎂 會員生日禮：${filterLine}</span>
-            <strong>免費贈送</strong>
+            <strong>NT$0</strong>
           </div>
         `;
       });
@@ -2292,7 +2348,7 @@
       html += `
         <hr style="border:none;border-top:1px solid #E8DFD5;margin:8px 0;">
         <div class="order-line" style="font-size:1rem;color:#3E2723;">
-          <strong>${is711 ? "需求預估總金額（含運）" : "需求預估總金額"}</strong>
+          <strong>預估總金額</strong>
           <strong>NT$${grandTotal.toLocaleString()}</strong>
         </div>
       `;
@@ -2316,14 +2372,14 @@
           noticeEl.innerHTML = [
             "🫘 <strong>出貨說明：</strong>預設原豆出貨（保留最佳鮮度）；如需代客磨粉，須完成預付後始進行研磨，請於備註欄告知沖煮器材。",
             "🎉 <strong>運費說明：</strong>已享 7-11 店到店免運（單筆咖啡豆任選滿 2 包）！",
-            "📦 送出需求後，將依據品項確認並提供專屬 7-11 下單網址（請於開立後 24 小時內完成下單，逾期自動取消不保留庫存與優惠）。"
+            "📦 送出需求後，將依據品項確認並提供專屬 7-11 下單網址（請於開立後<span class=\"urgent-hours-highlight\">12小時內</span>完成下單，逾期恕不保留庫存與優惠）。"
           ].join("<br>");
         } else {
           noticeEl.className = "delivery-notice";
           noticeEl.innerHTML = [
             "🫘 <strong>出貨說明：</strong>預設原豆出貨（保留最佳鮮度）；如需代客磨粉，須完成預付後始進行研磨，請於備註欄告知沖煮器材。",
             "💡 <strong>運費說明：</strong>未滿 2 包咖啡豆，7-11 店到店運費為 <strong>NT$40</strong>（單筆咖啡豆任選 2 包即享免運，回上一頁加選）。",
-            "📦 送出需求後，將依據品項確認並提供專屬 7-11 下單網址（請於開立後 24 小時內完成下單，逾期自動取消不保留庫存與優惠）。"
+            "📦 送出需求後，將依據品項確認並提供專屬 7-11 下單網址（請於開立後<span class=\"urgent-hours-highlight\">12小時內</span>完成下單，逾期恕不保留庫存與優惠）。"
           ].join("<br>");
         }
       }
@@ -2476,10 +2532,10 @@
 
       if (is711) {
         if (isFreeShipping) {
-          deliveryText = "7-11 店到店（享單筆咖啡豆任選2包免運｜確認後提供專屬 7-11 下單網址，請於 24 小時內完成下單）";
+          deliveryText = "7-11 店到店（享單筆咖啡豆任選2包免運｜確認後提供專屬 7-11 下單網址，請於開立後【12小時內】完成下單，逾期恕不保留庫存與優惠）";
           amountLines.push("🚚 7-11 店到店運費（滿 2 包豆免運）：NT$0");
         } else {
-          deliveryText = "7-11 店到店（未滿2包咖啡豆，運費 NT$40｜確認後提供專屬 7-11 下單網址，請於 24 小時內完成下單）";
+          deliveryText = "7-11 店到店（未滿2包咖啡豆，運費 NT$40｜確認後提供專屬 7-11 下單網址，請於開立後【12小時內】完成下單，逾期恕不保留庫存與優惠）";
           amountLines.push(`🚚 7-11 店到店運費：+ NT$${shippingFee.toLocaleString()}`);
         }
       }
@@ -2489,11 +2545,11 @@
       }
 
       if (is711) {
-        amountLines.push(`💰 需求預估總金額（含運）：NT$${grandTotal.toLocaleString()}`);
+        amountLines.push(`💰 預估總金額：NT$${grandTotal.toLocaleString()}`);
         footerNote = "※ 送出後，所有需求皆需經確認方始進行（不代表即時成立）。預設原豆出貨；如需代客磨粉須完成預付後始進行研磨。優惠資格以實際寄出日為準，本店保留接單與活動最終核定之權利。";
       } else {
         deliveryText = `店面自取（預計自取日：${pickupDate}）\n📍 自取地點：台北市基隆路二段19-1號（捷運信義線 101大樓站2號口）\n🕒 營業時間：週一~週五 08:00~16:00(國定假日休)`;
-        amountLines.push(`💰 需求預估總金額：NT$${grandTotal.toLocaleString()}`);
+        amountLines.push(`💰 預估總金額：NT$${grandTotal.toLocaleString()}`);
         footerNote = "🫘 出貨說明：如需代客磨粉，需先付清，並告知沖煮器具。\n💳 付款與取貨說明：需求確認後為您保留品項，請於預約自取日現場付款取貨即可（若改期致跨月取貨，當月生日禮資格自動失效）。\n交易未完成前，本店保留修改、終止、核定交易之權利。";
       }
 
@@ -2524,10 +2580,13 @@
       submitBtn.disabled = true;
       submitBtn.innerText = "需求傳送中...";
 
+      const hasBirthdayGiftSuccess = Boolean(birthdaySummaryForMsg);
+
       if (!inLine && isAdminPreviewEnabled()) {
         showReceiptFallback(
           messageText,
-          '🛠️ <strong>店長／桌機預覽模式測試完成</strong>（未寫入正式試算表訂單紀錄，亦未發送至正式 LINE@）。以下為客人端實際送出之確認單預覽：'
+          '🛠️ <strong>店長／桌機預覽模式測試完成</strong>（未寫入正式試算表訂單紀錄，亦未發送至正式 LINE@）。以下為客人端實際送出之確認單預覽：',
+          hasBirthdayGiftSuccess
         );
         submitBtn.disabled = false;
         submitBtn.innerText = "送出需求給 313 CAFE 確認";
@@ -2550,7 +2609,11 @@
       try {
         if (inLine) {
           await liff.sendMessages([{ type: "text", text: messageText }]);
-          alert("📩 需求已送出至 313 CAFE LINE@！請靜候確認後始進行（不代表即時成立）。");
+          if (hasBirthdayGiftSuccess) {
+            alert("🎂 祝您生日快樂！\n📩 需求與會員生日禮申請已送出至 313 CAFE LINE@，請靜候確認後始進行（不代表即時成立）。");
+          } else {
+            alert("📩 需求已送出至 313 CAFE LINE@！請靜候確認後始進行（不代表即時成立）。");
+          }
           liff.closeWindow();
         } else {
           // 外部瀏覽器／電腦版：自動複製明細 + 新分頁開啟 313 CAFE LINE@ 聊天室 + 顯示完整確認單
@@ -2562,14 +2625,16 @@
           window.open(chatUrl, "_blank", "noopener,noreferrer");
           showReceiptFallback(
             messageText,
-            '已為您自動複製完整需求明細並嘗試開啟 <strong>313 CAFE LINE@（@ily7099d）</strong>。若未自動跳出聊天室，請點下方「開啟 313 CAFE LINE@」後直接「貼上傳送」即可（需經確認方始進行）。'
+            '已為您自動複製完整需求明細並嘗試開啟 <strong>313 CAFE LINE@（@ily7099d）</strong>。若未自動跳出聊天室，請點下方「開啟 313 CAFE LINE@」後直接「貼上傳送」即可（需經確認方始進行）。',
+            hasBirthdayGiftSuccess
           );
         }
       } catch (err) {
         console.warn("LIFF 直接傳送未完成，切換至一鍵複製救援模式:", err);
         showReceiptFallback(
           messageText,
-          'LINE 內建直接傳送未完成，已為您自動複製完整需求明細！請點下方「開啟 313 CAFE LINE@」進入聊天室直接「貼上傳送」（需經確認方始進行）。'
+          'LINE 內建直接傳送未完成，已為您自動複製完整需求明細！請點下方「開啟 313 CAFE LINE@」進入聊天室直接「貼上傳送」（需經確認方始進行）。',
+          hasBirthdayGiftSuccess
         );
       }
     }
