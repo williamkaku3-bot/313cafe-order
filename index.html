@@ -1164,12 +1164,12 @@
 
         <div class="form-group">
           <label for="order-note">備註欄</label>
-          <textarea id="order-note" placeholder="如需收據、其他自取日期，或代客研磨須註明沖煮器材，請留言。"></textarea>
+          <textarea id="order-note" placeholder="如需開立收據、指定其他自取日期，或有其他需求請於此留言。"></textarea>
         </div>
 
         <div class="submit-disclaimer">
           ※ 送出後，所有需求皆需經確認方始進行（不代表即時成立）。<br>
-          ※ 優惠資格以「實際取貨／寄出日」為準，改期跨月恕不適用；壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。
+          ※ 優惠資格以「實際取貨／寄出日」為準（改期跨月恕不適用）；交易未完成前，本店保留修改、終止、核定之權利。
         </div>
 
         <button class="btn-submit" id="btn-submit-order" onclick="submitOrderToLine()">
@@ -2400,11 +2400,10 @@
         dateGroup.style.display = "block";
         noticeEl.className = "delivery-notice pickup";
         noticeEl.innerHTML = [
-          "🫘 <strong>出貨說明：</strong>如需代客磨粉，需先付清，並告知沖煮器具。",
+          "🫘 <strong>出貨說明：</strong>預設原豆出貨；如需代客磨粉，需先付清並告知沖煮器具。",
           "📍 <strong>自取地點：</strong>台北市基隆路二段19-1號（捷運信義線 101大樓站2號口）",
-          "🕒 <strong>營業時間：</strong>週一~週五 08:00~16:00(國定假日休)",
-          "💳 <strong>付款與取貨說明：</strong>需求確認後為您保留品項，請於預約自取日現場付款取貨即可（若改期致跨月取貨，當月生日禮資格自動失效）。",
-          "交易未完成前，本店保留修改、終止、核定交易之權利。"
+          "🕒 <strong>營業時間：</strong>週一~週五 08:00~16:00（國定假日休）",
+          "💳 <strong>付款與取貨：</strong>需求確認後為您保留品項，如預約自取請現場付款。"
         ].join("<br>");
       } else {
         dateGroup.style.display = "none";
@@ -2591,7 +2590,7 @@
       } else {
         deliveryText = `店面自取（預計自取日：${pickupDate}）\n📍 自取地點：台北市基隆路二段19-1號（捷運信義線 101大樓站2號口）\n🕒 營業時間：週一~週五 08:00~16:00(國定假日休)`;
         amountLines.push(`💰 預估總金額：NT$${grandTotal.toLocaleString()}`);
-        footerNote = "🫘 出貨說明：如需代客磨粉，需先付清，並告知沖煮器具。\n💳 付款與取貨說明：需求確認後為您保留品項，請於預約自取日現場付款取貨即可（若改期致跨月取貨，當月生日禮資格自動失效）。\n交易未完成前，本店保留修改、終止、核定交易之權利。";
+        footerNote = "🫘 出貨說明：預設原豆出貨；如需代客磨粉，需先付清並告知沖煮器具。\n💳 付款與取貨：需求確認後為您保留品項，如預約自取請現場付款。\n※ 送出後需經確認方始進行；優惠資格以實際取貨日為準（改期跨月恕不適用），交易未完成前本店保留修改、終止、核定之權利。";
       }
 
       const msgBlocks = [
