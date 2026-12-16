@@ -88,32 +88,12 @@
       font-size: 1rem;
       font-weight: 700;
       color: var(--coffee-dark);
-      margin: 18px 0 10px;
+      margin: 16px 0 10px;
       padding-left: 10px;
       border-left: 4px solid var(--coffee-accent);
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-
-    .roast-group-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background-color: #EFE6DC;
-      color: var(--coffee-dark);
-      font-size: 0.88rem;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 8px;
-      margin: 14px 0 10px;
-      letter-spacing: 0.5px;
-    }
-
-    .roast-group-count {
-      font-size: 0.75rem;
-      font-weight: 500;
-      color: var(--coffee-primary);
     }
 
     .section-sub {
@@ -155,17 +135,6 @@
       flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 6px;
-    }
-
-    .item-code-badge {
-      display: inline-block;
-      background-color: var(--coffee-dark);
-      color: #FFFDF9;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 6px;
-      letter-spacing: 0.5px;
     }
 
     .product-name {
@@ -572,7 +541,7 @@
     <div id="menu-container" style="display: none;">
       <div class="section-title">
         <span>精選單品咖啡豆</span>
-        <span class="section-sub">(225g/包・依烘焙度分類)</span>
+        <span class="section-sub">(225g/包)</span>
       </div>
       <div id="bean-list"></div>
 
@@ -696,33 +665,6 @@
       }
     }
 
-    function parseItemCodeAndName(item, fallbackIndex) {
-      const rawName = String(item.name || "").trim();
-      const match = rawName.match(/^(\d+)\s*[.、:：-]?\s*(.+)$/);
-      if (match) {
-        return {
-          code: match[1].padStart(2, "0"),
-          pureName: match[2].trim()
-        };
-      }
-      const rawCode = item.code ?? item.no ?? item.number ?? item.id;
-      if (rawCode !== undefined && rawCode !== null && /^\d+$/.test(String(rawCode).trim())) {
-        return {
-          code: String(rawCode).trim().padStart(2, "0"),
-          pureName: rawName
-        };
-      }
-      return {
-        code: String(fallbackIndex + 1).padStart(2, "0"),
-        pureName: rawName
-      };
-    }
-
-    function formatDisplayNameWithCode(item, fallbackIndex) {
-      const { code, pureName } = parseItemCodeAndName(item, fallbackIndex);
-      return `[${code}] ${pureName}`;
-    }
-
     function getMaxStock(item) {
       if (item.stock === undefined || item.stock === null || item.stock === "") {
         return Infinity;
@@ -744,62 +686,6 @@
       return getBeanCountInCart() > 0;
     }
 
-    function createProductCard(item, itemIndex, beanSelected) {
-      const maxStock = getMaxStock(item);
-      const isSoldOut = (maxStock === 0);
-      let qty = cart[item.id] || 0;
-
-      if (qty > maxStock) {
-        qty = maxStock;
-        if (qty === 0) delete cart[item.id];
-        else cart[item.id] = qty;
-      }
-
-      const isAccessory = (item.category === "accessory");
-      const isDiscounted = (isAccessory && beanSelected && 100 < item.price);
-      const { code, pureName } = parseItemCodeAndName(item, itemIndex);
-
-      const card = document.createElement("div");
-      card.className = "product-card" + (qty > 0 ? " selected" : "") + (isSoldOut ? " sold-out" : "");
-
-      const stockBadgeHtml = isSoldOut ? `<span class="stock-badge out">本批已售完</span>` : "";
-      const priceHtml = isDiscounted
-        ? `<span class="price">NT$100</span><span class="price-strike">NT$${item.price}</span><span class="price-unit">/ 包 (加購價・每包豆限1包)</span>`
-        : `<span class="price">NT$${item.price}</span><span class="price-unit">/ 包</span>`;
-
-      const disablePlus = isSoldOut || (qty >= maxStock);
-      const moodHtml = item.mood ? `<div class="mood-box">✨ 推薦理由：${item.mood}</div>` : "";
-
-      card.innerHTML = `
-        <div class="card-top">
-          <div>
-            <div class="product-title-row">
-              <span class="item-code-badge">${code}</span>
-              <span class="product-name">${pureName}</span>
-              ${stockBadgeHtml}
-            </div>
-            <div class="tags">
-              ${item.origin ? `<span class="tag">${item.origin}</span>` : ""}
-              ${item.process ? `<span class="tag">${item.process}</span>` : ""}
-              ${item.roast ? `<span class="tag">${item.roast}</span>` : ""}
-              ${item.temp ? `<span class="tag temp">🌡️ ${item.temp}</span>` : ""}
-            </div>
-          </div>
-        </div>
-        <div class="flavor-desc">${item.flavor || ""}</div>
-        ${moodHtml}
-        <div class="card-bottom">
-          <div class="price-box">${priceHtml}</div>
-          <div class="stepper">
-            <button type="button" onclick="updateQty('${item.id}', -1)" ${qty === 0 ? "disabled" : ""}>−</button>
-            <span>${qty}</span>
-            <button type="button" onclick="updateQty('${item.id}', 1)" ${disablePlus ? "disabled" : ""}>+</button>
-          </div>
-        </div>
-      `;
-      return card;
-    }
-
     function renderCatalog() {
       const beanList = document.getElementById("bean-list");
       const accList = document.getElementById("accessory-list");
@@ -808,45 +694,66 @@
       accList.innerHTML = "";
 
       const beanSelected = hasBeanInCart();
-      const roastGroups = new Map();
-      const roastOrder = ["淺焙", "中淺焙", "中焙", "中深焙", "深焙"];
       let accCount = 0;
 
-      catalog.forEach((item, idx) => {
-        if (item.category === "accessory") {
-          accList.appendChild(createProductCard(item, idx, beanSelected));
+      catalog.forEach(item => {
+        const maxStock = getMaxStock(item);
+        const isSoldOut = (maxStock === 0);
+        let qty = cart[item.id] || 0;
+
+        if (qty > maxStock) {
+          qty = maxStock;
+          if (qty === 0) delete cart[item.id];
+          else cart[item.id] = qty;
+        }
+
+        const isAccessory = (item.category === "accessory");
+        const isDiscounted = (isAccessory && beanSelected && 100 < item.price);
+
+        const card = document.createElement("div");
+        card.className = "product-card" + (qty > 0 ? " selected" : "") + (isSoldOut ? " sold-out" : "");
+
+        const stockBadgeHtml = isSoldOut ? `<span class="stock-badge out">本批已售完</span>` : "";
+        const priceHtml = isDiscounted
+          ? `<span class="price">NT$100</span><span class="price-strike">NT$${item.price}</span><span class="price-unit">/ 包 (加購價・每包豆限1包)</span>`
+          : `<span class="price">NT$${item.price}</span><span class="price-unit">/ 包</span>`;
+
+        const disablePlus = isSoldOut || (qty >= maxStock);
+        const moodHtml = item.mood ? `<div class="mood-box">✨ 推薦理由：${item.mood}</div>` : "";
+
+        card.innerHTML = `
+          <div class="card-top">
+            <div>
+              <div class="product-title-row">
+                <span class="product-name">${item.name}</span>
+                ${stockBadgeHtml}
+              </div>
+              <div class="tags">
+                ${item.origin ? `<span class="tag">${item.origin}</span>` : ""}
+                ${item.process ? `<span class="tag">${item.process}</span>` : ""}
+                ${item.roast ? `<span class="tag">${item.roast}</span>` : ""}
+                ${item.temp ? `<span class="tag temp">🌡️ ${item.temp}</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="flavor-desc">${item.flavor}</div>
+          ${moodHtml}
+          <div class="card-bottom">
+            <div class="price-box">${priceHtml}</div>
+            <div class="stepper">
+              <button type="button" onclick="updateQty('${item.id}', -1)" ${qty === 0 ? "disabled" : ""}>−</button>
+              <span>${qty}</span>
+              <button type="button" onclick="updateQty('${item.id}', 1)" ${disablePlus ? "disabled" : ""}>+</button>
+            </div>
+          </div>
+        `;
+
+        if (isAccessory) {
+          accList.appendChild(card);
           accCount++;
         } else {
-          const roastLabel = String(item.roast || "").trim() || "精選單品豆";
-          if (!roastGroups.has(roastLabel)) {
-            roastGroups.set(roastLabel, []);
-          }
-          roastGroups.get(roastLabel).push({ item, idx });
+          beanList.appendChild(card);
         }
-      });
-
-      const sortedRoastKeys = Array.from(roastGroups.keys()).sort((a, b) => {
-        const idxA = roastOrder.findIndex(k => a.includes(k));
-        const idxB = roastOrder.findIndex(k => b.includes(k));
-        if (idxA === -1 && idxB === -1) return 0;
-        if (idxA === -1) return 1;
-        if (idxB === -1) return -1;
-        return idxA - idxB;
-      });
-
-      sortedRoastKeys.forEach(roastLabel => {
-        const entries = roastGroups.get(roastLabel);
-        const groupHeader = document.createElement("div");
-        groupHeader.className = "roast-group-header";
-        groupHeader.innerHTML = `
-          <span>🔥 ${roastLabel}</span>
-          <span class="roast-group-count">${entries.length} 款</span>
-        `;
-        beanList.appendChild(groupHeader);
-
-        entries.forEach(({ item, idx }) => {
-          beanList.appendChild(createProductCard(item, idx, beanSelected));
-        });
       });
 
       accTitle.style.display = accCount > 0 ? "flex" : "none";
@@ -881,11 +788,10 @@
       let savedAmount = 0;
       let lines = [];
 
-      catalog.forEach((item, idx) => {
+      catalog.forEach(item => {
         const qty = cart[item.id] || 0;
         if (qty > 0) {
           totalQty += qty;
-          const displayName = formatDisplayNameWithCode(item, idx);
           if (item.category === "accessory" && item.price > 100) {
             const promoQty = Math.min(qty, remainingPromoQuota);
             const regularQty = qty - promoQty;
@@ -905,7 +811,7 @@
             }
 
             lines.push({
-              name: displayName,
+              name: item.name,
               qty: qty,
               subtotal: sub,
               breakdown: breakdown,
@@ -915,7 +821,7 @@
             const sub = item.price * qty;
             totalAmount += sub;
             lines.push({
-              name: displayName,
+              name: item.name,
               qty: qty,
               subtotal: sub,
               breakdown: "",
@@ -1048,11 +954,19 @@
       const shippingFee = is711 ? (isFreeShipping ? 0 : 40) : 0;
       const grandTotal = totalAmount + shippingFee;
 
+      // 保留原咖啡品項編號（例如 01、03 或 1.），統一整理成 [01] 品名，避免與外層訂單序號 ${idx + 1}. 混淆
       const itemText = lines.map((l, idx) => {
+        const rawName = String(l.name || "").trim();
+        const match = rawName.match(/^(\d+)\s*[.、:：-]?\s*(.+)$/);
+        let displayName = rawName;
+        if (match) {
+          const code = match[1].padStart(2, "0");
+          const pureName = match[2].trim();
+          displayName = `[${code}] ${pureName}`;
+        }
         const subTag = l.breakdown ? `｜${l.breakdown}` : "";
-        return `${idx + 1}. ${l.name} × ${l.qty} ($${l.subtotal}${subTag})`;
-      }).join("
-");
+        return `${idx + 1}. ${displayName} × ${l.qty} ($${l.subtotal}${subTag})`;
+      }).join("\n");
 
       let deliveryText = "";
       let amountSummaryText = "";
@@ -1065,12 +979,10 @@
           `📦 商品小計：NT$${totalAmount.toLocaleString()}${savedAmount > 0 ? `（已享濾紙加購省 $${savedAmount}）` : ""}`,
           `🚚 7-11 到付運費：${isFreeShipping ? "NT$0（免運）" : "NT$40"}`,
           `💰 訂單預估總金額：NT$${grandTotal.toLocaleString()}`
-        ].join("
-");
+        ].join("\n");
         footerNote = "※ 訂單需經確認方始進行（確認訂購品項後，將提供專屬 7-11 下單網址填寫取貨門市與收件資料）。";
       } else {
-        deliveryText = `店面自取（預計自取日：${pickupDate}）
-📍 地點：台北市基隆路二段19-1號（捷運信義線 101大樓站／週一~週五 08:00~16:00）`;
+        deliveryText = `店面自取（預計自取日：${pickupDate}）\n📍 地點：台北市基隆路二段19-1號（捷運信義線 101大樓站／週一~週五 08:00~16:00）`;
         amountSummaryText = `💰 商品預估總金額：NT$${totalAmount.toLocaleString()}${savedAmount > 0 ? `（已享濾紙加購省 $${savedAmount}）` : ""}`;
         footerNote = "待確認，稍後傳 LINE 付款網址；為保留您的訂購品項，請於收到網址後 12 小時內完成付款（逾期將自動釋出庫存），付款後請告知，謝謝。";
       }
@@ -1088,8 +1000,7 @@
         `📝 備註：${note || "無"}`,
         "------------------------",
         footerNote
-      ].join("
-");
+      ].join("\n");
 
       const submitBtn = document.getElementById("btn-submit-order");
       submitBtn.disabled = true;
@@ -1102,17 +1013,13 @@
           liff.closeWindow();
         } else {
           await navigator.clipboard.writeText(messageText);
-          alert("目前非在 LINE App 內開啟，已為您複製完整訂單內容，請直接貼上傳送給 313 CAFE：
-
-" + messageText);
+          alert("目前非在 LINE App 內開啟，已為您複製完整訂單內容，請直接貼上傳送給 313 CAFE：\n\n" + messageText);
           submitBtn.disabled = false;
           submitBtn.querySelector(".btn-main-text").innerText = "送出訂單至 313 CAFE LINE@";
         }
       } catch (err) {
         console.error("傳送失敗:", err);
-        alert("傳送時發生錯誤，請確認已在 LINE Developers 開啟 LIFF 的 chat_message.write 權限。
-
-" + err.message);
+        alert("傳送時發生錯誤，請確認已在 LINE Developers 開啟 LIFF 的 chat_message.write 權限。\n\n" + err.message);
         submitBtn.disabled = false;
         submitBtn.querySelector(".btn-main-text").innerText = "送出訂單至 313 CAFE LINE@";
       }
