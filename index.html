@@ -1310,7 +1310,7 @@
         return !r.includes("淺") && (r.includes("深") || r.includes("++"));
       }
       if (filterKey === "medium") {
-        // 中焙／平衡甜潤：純「中焙／中+烘焙」（不含淺、深與 ++）
+        // 中焙／平衡甜潤：含「中」且不含「淺」、「深」與「++」
         return r.includes("中") && !r.includes("淺") && !r.includes("深") && !r.includes("++");
       }
       return true;
@@ -2556,17 +2556,26 @@
       }
     }
 
-    // 非同步備份需求至 Google 試算表「訂單紀錄」工作表（不阻擋主流程）
+    // 備份需求至 Google 試算表「訂單紀錄」工作表，並回傳後端狀態（支援偵測後端暫停接單）
     async function backupOrderToSheets(payload) {
       try {
-        await fetch(GAS_API_URL, {
+        const res = await fetch(GAS_API_URL, {
           method: "POST",
-          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
+        if (res && res.ok) {
+          const json = await res.json();
+          if (json && json.status === "paused") {
+            remoteOrderOpen = false;
+            if (json.orderPauseReason) remotePauseReason = json.orderPauseReason;
+            return { paused: true, reason: json.orderPauseReason || json.message || "" };
+          }
+        }
+        return { paused: false };
       } catch (e) {
         console.warn("雲端紀錄備份提醒:", e);
+        return { paused: false };
       }
     }
 
@@ -2769,7 +2778,7 @@
       }
 
       // 同步寫入 Google 試算表「訂單紀錄」（含 LINE UserID 與生日禮明細供會員權益控管）
-      await backupOrderToSheets({
+      const postResult = await backupOrderToSheets({
         customer: customerDisplay,
         lineUserId: lineUserId || "-",
         source: inLine ? "LINE@ LIFF 內" : "外部網頁瀏覽器",
@@ -2780,6 +2789,14 @@
         totalAmount: grandTotal,
         note: note || "無"
       });
+
+      if (postResult && postResult.paused && !isAdminPreviewEnabled()) {
+        applyOrderPageOpenState();
+        alert("目前暫停線上訂購需求單，歡迎洽詢 313 CAFE LINE@（@ily7099d）。");
+        submitBtn.disabled = false;
+        submitBtn.innerText = "送出需求給 313 CAFE 確認";
+        return;
+      }
 
       try {
         if (inLine) {
