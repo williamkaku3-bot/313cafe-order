@@ -15,11 +15,18 @@ async function submitOrderToLine() {
   const shippingFee = is711 ? (isFreeShipping ? 0 : 40) : 0;
   const grandTotal = totalAmount + shippingFee;
 
-  // 清除品項名稱開頭原本帶有的「數字. 」（例如 1.、3.），避免與外層 ${idx + 1}. 重複
+  // 保留原咖啡品項編號（例如 01、03 或 1.），統一整理成 [01] 品名，避免與外層訂單序號 ${idx + 1}. 混淆
   const itemText = lines.map((l, idx) => {
-    const cleanName = String(l.name || "").replace(/^\s*\d+\.\s*/, "");
+    const rawName = String(l.name || "").trim();
+    const match = rawName.match(/^(\d+)\s*[.、:：-]?\s*(.+)$/);
+    let displayName = rawName;
+    if (match) {
+      const code = match[1].padStart(2, "0");
+      const pureName = match[2].trim();
+      displayName = `[${code}] ${pureName}`;
+    }
     const subTag = l.breakdown ? `｜${l.breakdown}` : "";
-    return `${idx + 1}. ${cleanName} × ${l.qty} ($${l.subtotal}${subTag})`;
+    return `${idx + 1}. ${displayName} × ${l.qty} ($${l.subtotal}${subTag})`;
   }).join("\n");
 
   let deliveryText = "";
