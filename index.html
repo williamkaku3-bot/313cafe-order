@@ -961,6 +961,36 @@
       font-weight: 600;
     }
 
+    .paused-order-card {
+      background: #FFFFFF;
+      border: 2px solid #E69A50;
+      border-radius: 18px;
+      padding: 28px 20px;
+      margin: 18px 0;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(62, 39, 35, 0.08);
+    }
+
+    .paused-order-icon {
+      font-size: 2.4rem;
+      margin-bottom: 10px;
+    }
+
+    .paused-order-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #8C3D00;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .paused-order-desc {
+      font-size: 0.92rem;
+      color: #3E2723;
+      line-height: 1.75;
+      margin-bottom: 18px;
+    }
+
     .admin-preview-bar {
       display: none;
       align-items: center;
@@ -1072,8 +1102,20 @@
     </div>
 
     <div class="admin-preview-bar" id="admin-preview-bar">
-      <span>🛠️ <strong>店長／桌機預覽模式</strong>（一般外部訪客仍會被攔截）</span>
+      <span id="admin-preview-text">🛠️ <strong>店長／桌機預覽模式</strong>（一般外部訪客仍會被攔截）</span>
       <button type="button" class="btn-exit-admin" onclick="disableAdminPreview()">切回訪客阻擋畫面</button>
+    </div>
+
+    <div id="paused-order-box" class="paused-order-card" style="display: none;">
+      <div class="paused-order-icon">⏸️</div>
+      <div class="paused-order-title">目前暫停線上訂購需求單</div>
+      <div class="paused-order-desc" id="paused-order-reason">
+        目前鮮烘排程整理中，暫時關閉線上訂購需求單。<br>
+        若有選豆或急用需求，歡迎直接點擊下方按鈕於 LINE@ 洽詢。
+      </div>
+      <a class="btn-join-line-large" href="https://lin.ee/ZQuA5zV" target="_blank" rel="noopener noreferrer">
+        💬 313 LINE@給你問
+      </a>
     </div>
 
     <div class="cs-bar">
@@ -1200,6 +1242,9 @@
   <script>
     const LIFF_ID = "2013148417-mLhl2Afg";
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxBqV4qsHIQr2f34CXVXXAn4Z2eU3w2XlIZ-SbF1JR8qkrnLsx8X6_lKtDNU4CG6jej/exec";
+    // 訂購頁總開關（備援常數：true = 開啟訂購、false = 暫停訂購；若雲端試算表/GAS有回傳開關狀態則以雲端為準）
+    const ORDER_PAGE_ENABLED = true;
+    const DEFAULT_PAUSE_REASON = "目前鮮烘排程整理中，暫時關閉線上訂購需求單。\n若有選豆或急用需求，歡迎直接點擊下方按鈕於 LINE@ 洽詢。";
     const LINE_OA_ID = "@ily7099d";
     const LINE_OA_URL = "https://lin.ee/ZQuA5zV";
     const OTHER_DATE_VALUE = "其他日期（詳見備註）";
@@ -1228,6 +1273,8 @@
     let lineUserId = "";
     let customHolidays = [];
     let selectedRoastFilter = "all"; // 'all' | 'light' | 'medium' | 'dark'
+    let remoteOrderOpen = null; // null = 依網頁備援常數 ORDER_PAGE_ENABLED；true/false = 依雲端回傳狀態
+    let remotePauseReason = "";
 
     // 生日禮狀態（支援 4 款濾紙 + 現金折抵 $100）
     let bdayClaimed = false;
@@ -1596,12 +1643,91 @@
       return [...beans, ...accessories];
     }
 
+    function isOrderPageCurrentlyOpen() {
+      if (remoteOrderOpen !== null) {
+        return Boolean(remoteOrderOpen);
+      }
+      return Boolean(ORDER_PAGE_ENABLED);
+    }
+
+    function applyOrderPageOpenState() {
+      const isOpen = isOrderPageCurrentlyOpen();
+      const adminMode = isAdminPreviewEnabled();
+      const pausedBox = document.getElementById("paused-order-box");
+      const pausedReasonEl = document.getElementById("paused-order-reason");
+      const loadingEl = document.getElementById("loading");
+      const menuEl = document.getElementById("menu-container");
+      const bottomBar = document.getElementById("bottom-bar");
+      const preBday = document.getElementById("pre-bday-banner");
+      const adminBar = document.getElementById("admin-preview-bar");
+      const adminText = document.getElementById("admin-preview-text");
+
+      const reasonText = remotePauseReason || DEFAULT_PAUSE_REASON;
+      if (pausedReasonEl) {
+        pausedReasonEl.innerHTML = reasonText
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\n/g, "<br>");
+      }
+
+      if (!isOpen && !adminMode) {
+        if (pausedBox) pausedBox.style.display = "block";
+        if (loadingEl) loadingEl.style.display = "none";
+        if (menuEl) menuEl.style.display = "none";
+        if (bottomBar) bottomBar.style.display = "none";
+        if (preBday) preBday.style.display = "none";
+        closeCheckoutModal();
+      } else {
+        if (pausedBox) pausedBox.style.display = "none";
+        if (preBday) preBday.style.display = "block";
+        if (bottomBar && isAllowedMobileLineOrder()) bottomBar.style.display = "block";
+        if (adminMode && adminBar && adminText) {
+          adminBar.classList.add("show");
+          adminText.innerHTML = isOpen
+            ? '🛠️ <strong>店長／桌機預覽模式</strong>（目前訂購頁為【開啟】狀態）'
+            : '🛠️ <strong>店長／桌機預覽模式</strong>（目前訂購頁已【暫停】，一般訪客看到暫停公告）';
+        }
+      }
+    }
+
     async function fetchMenuFromSheets() {
       const loadingEl = document.getElementById("loading");
+      // 若網頁端備援開關已設為 false，立即套用暫停狀態
+      if (!isOrderPageCurrentlyOpen()) {
+        applyOrderPageOpenState();
+      }
+
       try {
         const res = await fetch(GAS_API_URL);
         const data = await res.json();
         if (data.status === "success") {
+          // 讀取雲端試算表/GAS 回傳的訂購頁開關狀態（支援 orderOpen / storeOpen / isOpen）
+          const rawOpen = (data.orderOpen !== undefined) ? data.orderOpen
+            : (data.storeOpen !== undefined) ? data.storeOpen
+            : data.isOpen;
+          if (rawOpen !== undefined && rawOpen !== null && rawOpen !== "") {
+            if (typeof rawOpen === "boolean") {
+              remoteOrderOpen = rawOpen;
+            } else {
+              const norm = String(rawOpen).trim().toUpperCase();
+              if (["OFF", "FALSE", "0", "關閉", "暫停", "CLOSE", "CLOSED", "N", "NO"].includes(norm)) {
+                remoteOrderOpen = false;
+              } else if (["ON", "TRUE", "1", "開啟", "開放", "OPEN", "Y", "YES"].includes(norm)) {
+                remoteOrderOpen = true;
+              }
+            }
+          }
+          const rawReason = data.orderPauseReason || data.pauseReason || data.closeMessage || "";
+          if (rawReason && String(rawReason).trim()) {
+            remotePauseReason = String(rawReason).trim();
+          }
+
+          if (!isOrderPageCurrentlyOpen() && !isAdminPreviewEnabled()) {
+            applyOrderPageOpenState();
+            return;
+          }
+
           const remoteItems = data.items || [];
           catalog = buildDynamicCatalog(remoteItems);
           if (Array.isArray(data.holidays)) {
@@ -1611,6 +1737,7 @@
           renderCatalog();
           loadingEl.style.display = "none";
           document.getElementById("menu-container").style.display = "block";
+          applyOrderPageOpenState();
         } else {
           loadingEl.innerText = "⚠️ 無法載入豆單：" + (data.message || "請稍後再試");
         }
@@ -2210,6 +2337,10 @@
         alert("此訂購方式無效，請使用手機加入 313 CAFE LINE@（@ily7099d）後，由 LINE@ 內開啟訂購。");
         return;
       }
+      if (!isOrderPageCurrentlyOpen() && !isAdminPreviewEnabled()) {
+        alert("目前暫停線上訂購需求單，歡迎洽詢 313 CAFE LINE@（@ily7099d）。");
+        return;
+      }
       const formBody = document.getElementById("checkout-form-body");
       const receiptView = document.getElementById("receipt-view");
       const submitBtn = document.getElementById("btn-submit-order");
@@ -2442,6 +2573,10 @@
     async function submitOrderToLine() {
       if (!enforceMobileLineAccess()) {
         alert("此訂購方式無效，請使用手機加入 313 CAFE LINE@（@ily7099d）後，由 LINE@ 內開啟訂購。");
+        return;
+      }
+      if (!isOrderPageCurrentlyOpen() && !isAdminPreviewEnabled()) {
+        alert("目前暫停線上訂購需求單，歡迎洽詢 313 CAFE LINE@（@ily7099d）。");
         return;
       }
       const inLine = isInsideLineClient();
