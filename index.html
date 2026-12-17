@@ -1189,12 +1189,12 @@
         <div class="form-group">
           <label for="delivery-method">取貨／寄送方式 *</label>
           <select id="delivery-method" onchange="updateCheckoutModal()">
+            <option value="7-11 店到店" selected>7-11 店到店</option>
             <option value="店面自取">店面自取</option>
-            <option value="7-11 店到店">7-11 店到店</option>
           </select>
         </div>
 
-        <div class="form-group" id="pickup-date-group">
+        <div class="form-group" id="pickup-date-group" style="display: none;">
           <label for="pickup-date">預計自取日期（首選單日）*</label>
           <select id="pickup-date" onchange="updateCheckoutModal()">
             <option value="">請選擇預計自取營業日...</option>
@@ -1450,7 +1450,7 @@
     function getTargetReferenceMonth() {
       const methodEl = document.getElementById("delivery-method");
       const pickupEl = document.getElementById("pickup-date");
-      const method = methodEl ? methodEl.value : "店面自取";
+      const method = methodEl ? methodEl.value : "7-11 店到店";
       const pickupVal = pickupEl ? pickupEl.value : "";
 
       if (method === "店面自取") {
