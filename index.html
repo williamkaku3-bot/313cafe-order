@@ -2331,11 +2331,11 @@
 
       let alignRuleNote = "";
       if (refInfo.month) {
-        alignRuleNote = `本次基準月份為 <strong>${refInfo.sourceLabel}</strong>，僅限 <strong>${refInfo.month} 月國曆壽星本人</strong>申請（若改期致跨月取貨／寄出，恕自動取消該筆生日禮資格）。`;
+        alignRuleNote = `本次僅限 <strong>${refInfo.month} 月國曆壽星本人</strong>申請（須生日當月完成寄、取貨）。`;
       } else if (refInfo.isOtherDate) {
-        alignRuleNote = `您選擇了「其他日期」，請於備註欄註明希望自取日（<strong>實際自取日須落在國曆生日當月內</strong>，改期跨月恕不適用）。`;
+        alignRuleNote = `本次僅限 <strong>國曆壽星本人</strong>申請（須生日當月完成寄、取貨，請於備註欄註明希望自取日）。`;
       } else {
-        alignRuleNote = `請先於下方選擇「預計自取日期」，<strong>實際取貨日須落在國曆生日當月內</strong>（改期跨月恕不適用）。`;
+        alignRuleNote = `本次僅限 <strong>${currentMonth} 月國曆壽星本人</strong>申請（須生日當月完成寄、取貨）。`;
       }
 
       const filterRowsHtml = BDAY_FILTER_OPTIONS.map((opt, idx) => {
