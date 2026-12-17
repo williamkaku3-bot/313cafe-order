@@ -1130,8 +1130,8 @@
       <div class="paused-order-icon">⏸️</div>
       <div class="paused-order-title">目前暫停線上訂購需求單</div>
       <div class="paused-order-desc" id="paused-order-reason">
-        目前鮮烘排程整理中，暫時關閉線上訂購需求單。<br>
-        若有選豆或急用需求，歡迎直接點擊下方按鈕於 LINE@ 洽詢。
+        更新作業中，暫關閉線上訂購需求單。<br>
+        若有選豆或急用需求，歡迎直接點擊下方按鈕於 LINE@ 留言。
       </div>
       <a class="btn-join-line-large" href="https://lin.ee/ZQuA5zV" target="_blank" rel="noopener noreferrer">
         💬 313 LINE@給你問
@@ -1140,7 +1140,7 @@
 
     <div class="cs-bar">
       <div class="cs-info">
-        <strong>訂購或選豆有疑問嗎？</strong>
+        <strong id="cs-mood-text">訂購或選豆有疑問嗎？</strong>
       </div>
       <a class="btn-line-cs" href="https://lin.ee/ZQuA5zV" target="_blank" rel="noopener noreferrer">
         💬 313 LINE@給你問
@@ -1264,7 +1264,7 @@
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxBqV4qsHIQr2f34CXVXXAn4Z2eU3w2XlIZ-SbF1JR8qkrnLsx8X6_lKtDNU4CG6jej/exec";
     // 訂購頁總開關（備援常數：true = 開啟訂購、false = 暫停訂購；若雲端試算表/GAS有回傳開關狀態則以雲端為準）
     const ORDER_PAGE_ENABLED = true;
-    const DEFAULT_PAUSE_REASON = "目前鮮烘排程整理中，暫時關閉線上訂購需求單。\n若有選豆或急用需求，歡迎直接點擊下方按鈕於 LINE@ 洽詢。";
+    const DEFAULT_PAUSE_REASON = "更新作業中，暫關閉線上訂購需求單。\n若有選豆或急用需求，歡迎直接點擊下方按鈕於 LINE@ 留言。";
     const LINE_OA_ID = "@ily7099d";
     const LINE_OA_URL = "https://lin.ee/ZQuA5zV";
     const OTHER_DATE_VALUE = "其他日期（詳見備註）";
@@ -1789,6 +1789,18 @@
           const rawReason = data.orderPauseReason || data.pauseReason || data.closeMessage || "";
           if (rawReason && String(rawReason).trim()) {
             remotePauseReason = String(rawReason).trim();
+          }
+
+          const rawMood = data.moodText || data.greeting || "";
+          if (rawMood && String(rawMood).trim()) {
+            const moodEl = document.getElementById("cs-mood-text");
+            if (moodEl) {
+              moodEl.innerHTML = String(rawMood).trim()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/\n/g, "<br>");
+            }
           }
 
           if (!isOrderPageCurrentlyOpen() && !isAdminPreviewEnabled()) {
