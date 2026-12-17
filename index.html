@@ -1,498 +1,2835 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>313 CAFE 精品咖啡豆線上訂購單</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>313 CAFE 精品豆訂購需求單</title>
+  <meta name="description" content="單筆咖啡豆任選 2 包享 7-11 店到店到付免運，每購 1 包咖啡豆享 1 包指定濾紙加購優惠價。" />
+
+  <!-- LINE LIFF SDK -->
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <style>
     :root {
-      --bg: #faf7f2;
-      --card: #ffffff;
-      --primary: #4a3525;
-      --accent: #b8844c;
-      --accent-soft: #f5ebe0;
-      --text: #2c221b;
-      --muted: #6f5e53;
-      --border: #e6ddd2;
-      --success: #2e6f40;
-      --danger: #a63a2b;
+      --bg-cream: #FAF7F2;
+      --card-bg: #FFFFFF;
+      --coffee-dark: #3E2723;
+      --coffee-primary: #6D4C41;
+      --coffee-accent: #A1662F;
+      --badge-bg: #F3EAE1;
+      --promo-bg: #FFF3E0;
+      --promo-text: #C65102;
+      --border-light: #E8DFD5;
+      --text-main: #2C221E;
+      --text-muted: #756760;
+      --line-green: #06C755;
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background-color: var(--bg-cream);
+      color: var(--text-main);
       line-height: 1.5;
-      padding-bottom: 110px;
+      padding-bottom: 115px;
     }
+
     header {
-      background: var(--primary);
-      color: #fff;
-      padding: 20px 16px;
+      background: linear-gradient(135deg, #3E2723 0%, #5D4037 100%);
+      color: #FFFDF9;
+      padding: 24px 20px 20px;
       text-align: center;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 12px rgba(62, 39, 35, 0.12);
     }
+
     header h1 {
-      margin: 0 0 4px;
-      font-size: 1.35rem;
-      letter-spacing: 0.05em;
-    }
-    header p {
-      margin: 0;
-      font-size: 0.85rem;
-      opacity: 0.88;
-    }
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-    .promo-banner {
-      background: linear-gradient(135deg, #fff8ee 0%, #f5e6d3 100%);
-      border: 1px solid #dfbfa0;
-      border-left: 5px solid var(--accent);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      font-size: 0.9rem;
-    }
-    .promo-banner h2 {
-      margin: 0 0 6px;
-      font-size: 1rem;
-      color: var(--primary);
-    }
-    .promo-banner ul {
-      margin: 0;
-      padding-left: 18px;
-    }
-    .promo-banner li {
+      font-size: 1.45rem;
+      letter-spacing: 2px;
+      font-weight: 700;
       margin-bottom: 4px;
     }
-    .section-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin: 20px 0 10px;
-      padding-bottom: 6px;
-      border-bottom: 2px solid var(--border);
+
+    header p {
+      font-size: 0.85rem;
+      color: #E6D7C8;
+      letter-spacing: 0.8px;
     }
-    .bean-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
+
+    .promo-banner {
+      margin: 14px 0 10px;
+      background-color: var(--promo-bg);
+      border: 1px dashed #E69A50;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--promo-text);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .promo-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .cs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, #FFFDF9 0%, #FAF4EC 100%);
+      border: 1px solid #E6D8C8;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 6px;
+      box-shadow: 0 2px 6px rgba(62, 39, 35, 0.04);
+    }
+
+    .cs-info {
+      font-size: 0.84rem;
+      color: var(--coffee-dark);
+      line-height: 1.4;
+      letter-spacing: 0.2px;
+    }
+
+    .cs-info span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .btn-line-cs {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: var(--line-green);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 20px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(6, 199, 85, 0.22);
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 8px 16px;
+    }
+
+    /* 烘焙度快速篩選列 */
+    .roast-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 14px 0 6px;
+    }
+
+    .roast-chip {
+      border: 1px solid #D8C9BA;
+      background-color: #FFFFFF;
+      color: var(--coffee-primary);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .roast-chip:hover {
+      border-color: var(--coffee-accent);
+      background-color: #FFF9F2;
+    }
+
+    .roast-chip.active {
+      background-color: var(--coffee-dark);
+      color: #FFFDF9;
+      border-color: var(--coffee-dark);
+      box-shadow: 0 2px 6px rgba(62, 39, 35, 0.18);
+    }
+
+    .empty-filter-msg {
+      text-align: center;
+      padding: 28px 16px;
+      background-color: #FFFFFF;
+      border: 1px dashed var(--border-light);
+      border-radius: 14px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--coffee-dark);
+      margin: 12px 0 10px;
+      padding-left: 10px;
+      border-left: 4px solid var(--coffee-accent);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
     }
-    .bean-info {
-      flex: 1;
+
+    .section-sub {
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--text-muted);
     }
-    .bean-header {
+
+    .product-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(62, 39, 35, 0.04);
+      transition: border-color 0.2s, opacity 0.2s;
+    }
+
+    .product-card.featured {
+      border: 1px solid #E5B97C;
+      background: linear-gradient(180deg, #FFFDF9 0%, #FFFFFF 100%);
+    }
+
+    .product-card.selected {
+      border: 1.5px solid var(--coffee-accent);
+      background-color: #FFFDFB;
+    }
+
+    .product-card.sold-out {
+      opacity: 0.68;
+      background-color: #F7F4F0;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .product-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .product-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--coffee-dark);
+    }
+
+    .recommend-badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #FFF0D9 0%, #FDE2BA 100%);
+      color: #9E4700;
+      border: 1px solid #ECC084;
+      letter-spacing: 0.3px;
+    }
+
+    .stock-badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .stock-badge.out {
+      background-color: #E0E0E0;
+      color: #555555;
+    }
+
+    .tags {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       gap: 6px;
-      margin-bottom: 4px;
+      margin-bottom: 8px;
     }
-    .bean-code {
-      font-weight: 700;
-      color: var(--primary);
-      font-size: 0.95rem;
-    }
-    .bean-name {
-      font-weight: 700;
-      font-size: 1rem;
-    }
-    .roast-badge {
-      display: inline-block;
-      font-size: 0.75rem;
+
+    .tag {
+      font-size: 0.74rem;
+      background-color: var(--badge-bg);
+      color: var(--coffee-primary);
       padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--primary);
-      border: 1px solid #e0cdb7;
-      font-weight: 600;
+      border-radius: 6px;
+      font-weight: 500;
     }
-    .bean-meta {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 4px;
+
+    .tag.temp {
+      background-color: #EEF4F8;
+      color: #365B73;
     }
-    .bean-price {
+
+    .flavor-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .mood-box {
+      font-size: 0.8rem;
+      color: #6B4F3B;
+      background-color: #FAF4EC;
+      border-left: 3px solid #C89B6E;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      line-height: 1.48;
+    }
+
+    .mood-box.featured {
+      color: #5C3818;
+      background: linear-gradient(90deg, #FFF4E4 0%, #FDF8F0 100%);
+      border-left: 3.5px solid #D97724;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid #F3ECE4;
+    }
+
+    .price-box {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .price {
+      font-size: 1.12rem;
       font-weight: 700;
-      color: var(--accent);
-      font-size: 0.95rem;
+      color: var(--coffee-accent);
     }
-    .qty-control {
+
+    .price-unit {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .price-strike {
+      font-size: 0.82rem;
+      color: #A0938C;
+      text-decoration: line-through;
+    }
+
+    .stepper {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      background: var(--bg-cream);
+      padding: 4px 8px;
+      border-radius: 20px;
+      border: 1px solid var(--border-light);
     }
-    .qty-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: #fff;
+
+    .stepper button {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: var(--coffee-dark);
+      color: #FFF;
       font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--primary);
+      font-weight: 600;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .qty-val {
-      min-width: 24px;
+
+    .stepper button:disabled {
+      background: #D6CBC2;
+      cursor: not-allowed;
+    }
+
+    .stepper span {
+      min-width: 20px;
       text-align: center;
       font-weight: 700;
-    }
-    .form-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .field {
-      margin-bottom: 12px;
-    }
-    .field label {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: var(--primary);
-    }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
       font-size: 0.95rem;
-      font-family: inherit;
     }
-    .gift-box {
-      background: #fff9f2;
-      border: 1px dashed var(--accent);
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-top: 8px;
-      font-size: 0.88rem;
+
+    .loading {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
     }
-    .gift-box.hidden {
-      display: none;
-    }
-    .summary-bar {
+
+    .bottom-bar {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: #fff;
-      border-top: 1px solid var(--border);
-      box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
-      padding: 12px 16px;
-      z-index: 100;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-light);
+      padding: 12px 18px;
+      box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06);
+      z-index: 90;
     }
-    .summary-inner {
-      max-width: 720px;
+
+    .bottom-inner {
+      max-width: 540px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
-    .summary-text {
-      font-size: 0.88rem;
+
+    .cart-summary {
+      display: flex;
+      flex-direction: column;
     }
-    .summary-total {
+
+    .cart-total {
       font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--primary);
+      font-weight: 700;
+      color: var(--coffee-dark);
     }
-    .submit-btn {
-      background: var(--primary);
-      color: #fff;
+
+    .cart-detail {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .discount-badge {
+      color: var(--promo-text);
+      font-weight: 600;
+    }
+
+    .free-ship-badge {
+      color: #2E7D32;
+      font-weight: 600;
+    }
+
+    .btn-checkout {
+      background: var(--coffee-dark);
+      color: #FFF;
       border: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .btn-checkout:disabled {
+      background: #C9BEB5;
+      cursor: not-allowed;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 20, 15, 0.55);
+      z-index: 100;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: #FFFDF9;
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 20px 20px 30px;
+      animation: slideUp 0.25s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.12rem;
+      color: var(--coffee-dark);
+    }
+
+    .btn-close {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .order-preview {
+      background: var(--bg-cream);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+    }
+
+    .order-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .order-line:last-child {
+      margin-bottom: 0;
+    }
+
+    .order-line-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--coffee-dark);
+      margin-bottom: 6px;
+    }
+
+    .optional-tag {
+      font-size: 0.76rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .required-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #C65102;
+    }
+
+    .field-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: block;
+      line-height: 1.45;
+    }
+
+    .form-group input[type="text"],
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #D5C8BC;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    /* 生日禮專區樣式 */
+    .birthday-card {
+      background: linear-gradient(135deg, #FFF7EC 0%, #FDF1E0 100%);
+      border: 1.5px solid #E8B878;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .birthday-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .birthday-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #8C3D00;
+    }
+
+    .birthday-badge {
+      font-size: 0.72rem;
+      background-color: #C65102;
+      color: #FFFFFF;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .birthday-desc {
+      font-size: 0.8rem;
+      color: #6B4226;
+      line-height: 1.48;
+    }
+
+    .birthday-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #E2BA84;
+      cursor: pointer;
+    }
+
+    .birthday-check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #C65102;
+      cursor: pointer;
+    }
+
+    .birthday-check-row span {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #3E2723;
+    }
+
+    .birthday-details {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background-color: #FFFFFF;
+      border-radius: 10px;
+      border: 1px solid #ECCAA0;
+    }
+
+    .bday-sub-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #3E2723;
+      margin-bottom: 5px;
+    }
+
+    .bday-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #D5C8BC;
       border-radius: 8px;
-      padding: 11px 18px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+
+    .bday-alloc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px dashed #EFE5DA;
+      font-size: 0.82rem;
+    }
+
+    .bday-alloc-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .bday-option-text {
+      line-height: 1.35;
+    }
+
+    .bday-option-sub {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .bday-stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #FAF7F2;
+      padding: 3px 8px;
+      border-radius: 16px;
+      border: 1px solid #E2D5C8;
+      flex-shrink: 0;
+    }
+
+    .bday-stepper button {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: #8C3D00;
+      color: #FFFFFF;
       font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .submit-btn:disabled {
-      background: #b5a79b;
+
+    .bday-stepper button:disabled {
+      background: #D6CBC2;
       cursor: not-allowed;
     }
-    .status-note {
+
+    .bday-stepper span {
+      min-width: 18px;
+      text-align: center;
+      font-weight: 700;
+      color: #3E2723;
+    }
+
+    .bday-quota-status {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #C65102;
+      margin-top: 6px;
+      display: block;
+    }
+
+    .bday-quota-status.done {
+      color: #2E7D32;
+    }
+
+    .bday-fallback-note {
+      font-size: 0.74rem;
+      color: #8D3B18;
+      margin-top: 6px;
+      line-height: 1.45;
+      display: block;
+    }
+
+    .btn-open-line-oa {
+      display: inline-block;
+      margin-top: 8px;
+      background-color: var(--line-green);
+      color: #FFFFFF;
+      text-decoration: none;
       font-size: 0.8rem;
-      color: var(--success);
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .delivery-notice {
+      background-color: var(--promo-bg);
+      border: 1px solid #F0C38E;
+      color: var(--promo-text);
+      font-size: 0.83rem;
+      padding: 11px 13px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+
+    .delivery-notice.pickup {
+      background-color: #F4EFEA;
+      border: 1px solid #D5C8BC;
+      color: var(--coffee-dark);
+    }
+
+    .delivery-notice.free-ship {
+      background-color: #E8F5E9;
+      border: 1px solid #A5D6A7;
+      color: #1B5E20;
+    }
+
+    .submit-disclaimer {
+      font-size: 0.78rem;
+      color: #8D3B18;
+      background-color: #FFF8F3;
+      border: 1px solid #F3D1BD;
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+      text-align: left;
+      line-height: 1.48;
       font-weight: 600;
     }
-    .status-note.warn {
-      color: var(--danger);
+
+    .btn-submit {
+      width: 100%;
+      background: #06C755;
+      color: #FFFFFF;
+      border: none;
+      padding: 13px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(6, 199, 85, 0.25);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
     }
-    pre#orderPreview {
-      background: #f6f2ec;
-      border: 1px solid var(--border);
+
+    .btn-submit:disabled {
+      background: #A5D6B7;
+      cursor: not-allowed;
+    }
+
+    .external-fallback-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      background-color: #E8F5E9;
+      border: 1px solid #81C784;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      color: #1B5E20;
+      line-height: 1.5;
+    }
+
+    .external-fallback-box.show {
+      display: block;
+    }
+
+    .btn-copy-manual {
+      display: inline-block;
+      margin-top: 8px;
+      background-color: #2E7D32;
+      color: #FFFFFF;
+      border: none;
+      padding: 6px 12px;
       border-radius: 8px;
-      padding: 12px;
-      font-size: 0.85rem;
-      white-space: pre-wrap;
-      margin: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .urgent-hours-highlight {
+      display: inline-block;
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #B71C1C;
+      background-color: #FFEBEE;
+      border: 1px solid #EF9A9A;
+      border-radius: 6px;
+      padding: 0 6px;
+      margin: 0 2px;
+      letter-spacing: 0.5px;
+    }
+
+    .bday-celebrate-popup {
+      display: none;
+      text-align: center;
+      background: linear-gradient(135deg, #FFF7EC 0%, #FFE8CC 100%);
+      border: 1.5px solid #E8B878;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      animation: cakePop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .bday-celebrate-popup.show {
+      display: block;
+    }
+
+    .bday-cake-emoji {
+      font-size: 2.8rem;
+      line-height: 1.1;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .bday-cake-caption {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #8C3D00;
+    }
+
+    @keyframes cakePop {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .invalid-access-card {
+      background: #FFFFFF;
+      border: 2px solid #E57373;
+      border-radius: 18px;
+      padding: 28px 20px;
+      margin: 22px 0;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(62, 39, 35, 0.08);
+    }
+
+    .invalid-access-icon {
+      font-size: 2.4rem;
+      margin-bottom: 10px;
+    }
+
+    .invalid-access-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #B71C1C;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .invalid-access-desc {
+      font-size: 0.92rem;
+      color: #3E2723;
+      line-height: 1.8;
+      margin-bottom: 18px;
+    }
+
+    .pre-bday-banner {
+      background: linear-gradient(135deg, #FFF7EC 0%, #FDF1E0 100%);
+      border: 1.5px solid #E8B878;
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin: 10px 0 8px;
+      box-shadow: 0 2px 6px rgba(198, 81, 2, 0.06);
+    }
+
+    .pre-bday-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    .pre-bday-check input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: #C65102;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pre-bday-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #7A3200;
+      line-height: 1.45;
+    }
+
+    .pre-bday-progress {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #E2BA84;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #6B4226;
+    }
+
+    .pre-bday-progress.qualified {
+      color: #1B5E20;
+      font-weight: 600;
+    }
+
+    .paused-order-card {
+      background: #FFFFFF;
+      border: 2px solid #E69A50;
+      border-radius: 18px;
+      padding: 28px 20px;
+      margin: 18px 0;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(62, 39, 35, 0.08);
+    }
+
+    .paused-order-icon {
+      font-size: 2.4rem;
+      margin-bottom: 10px;
+    }
+
+    .paused-order-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #8C3D00;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .paused-order-desc {
+      font-size: 0.92rem;
+      color: #3E2723;
+      line-height: 1.75;
+      margin-bottom: 18px;
+    }
+
+    .admin-preview-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #2C221E;
+      color: #FFF3E0;
+      border: 1px solid #A1662F;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin: 10px 0 6px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+
+    .admin-preview-bar.show {
+      display: flex;
+    }
+
+    .btn-exit-admin {
+      background: #A1662F;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .invalid-access-steps {
+      background: #FAF7F2;
+      border: 1px solid #E8DFD5;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      color: #5D4037;
+      text-align: left;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .btn-join-line-large {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      background-color: #06C755;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 14px 18px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(6, 199, 85, 0.28);
     }
   </style>
 </head>
 <body>
+
   <header>
-    <h1>313 CAFE 精品咖啡豆線上訂購單</h1>
-    <p>新鮮烘焙 · 225g／半磅 · 訂單送出後由店家人工確認處理</p>
+    <h1>313 CAFE</h1>
+    <p>職人自家鮮烘・二十三年初心｜SINCE 2003</p>
   </header>
 
-  <main class="container">
-    <!-- 頂部優惠摘要區 -->
-    <section class="promo-banner" id="promoBanner">
-      <h2>🎉 優惠與免運說明</h2>
-      <ul>
-        <li><strong>運費優惠</strong>：單筆咖啡豆任選滿 <strong>2 包</strong>，享 7-11 賣貨便到付免運（未滿 2 包酌收運費 NT$40）。</li>
-        <li><strong>🎂 12 月壽星生日禮</strong>：單筆消費咖啡豆滿 <strong>NT$1,500</strong>，享「添好韻好禮 2 選 1」（<strong>贈濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>）。</li>
-        <li><strong>領取限制</strong>：限加入 LINE@ 好友，並於生日當月完成取貨或寄出；數量有限，店家保留活動更動權利。</li>
-      </ul>
-    </section>
+  <div class="container">
+    <div id="invalid-access-box" class="invalid-access-card" style="display: none;">
+      <div class="invalid-access-icon">🚫</div>
+      <div class="invalid-access-title">此訂購方式無效<br>僅限於「手機版 313 CAFE LINE@」內訂購</div>
+      <div class="invalid-access-desc">
+        為確保會員權益服務，<br>
+        本店線上豆單<strong>不開放一般網頁或電腦版直接訂購</strong>。<br><br>
+        請使用<strong>手機</strong>加入 <strong>313 CAFE LINE@（@ily7099d）</strong> 後，<br>
+        由 <strong>LINE@ 聊天室</strong>內開啟訂購連結。
+      </div>
+      <div class="invalid-access-steps">
+        <strong>📱 正確訂購步驟：</strong><br>
+        1. 點擊下方綠色按鈕，加入 <strong>313 CAFE LINE@（@ily7099d）</strong> 為好友。<br>
+        2. 使用<strong>手機 LINE App</strong> 進入 313 CAFE 對話框。<br>
+        3. 點擊 LINE@ 內的訂購連結即可開啟豆單並送出需求。
+      </div>
+      <a class="btn-join-line-large" href="https://lin.ee/ZQuA5zV" target="_blank" rel="noopener noreferrer">
+        💬 加入 313 CAFE LINE@ 立享專屬權益
+      </a>
+    </div>
 
-    <div class="section-title">咖啡豆品項（含編號與烘焙度）</div>
-    <div id="beanList"></div>
+    <div id="storefront-content" style="display: none;">
+    <div class="promo-banner">
+      <div class="promo-row">
+        <span>🚚</span>
+        <span>免運優惠：<strong>單筆咖啡豆任選 2 包</strong>，即享 <strong>7-11 店到店到付免運</strong>！</span>
+      </div>
+      <div class="promo-row">
+        <span>🎁</span>
+        <span>加購禮遇：單筆每購 <strong>1 包咖啡豆</strong>，可享 <strong>1 包</strong>指定濾紙加購優惠價！</span>
+      </div>
+      <div class="promo-row">
+        <span>🎂</span>
+        <span>
+          <strong id="promo-bday-headline">12月壽星，單筆咖啡豆滿額 NT$1,500，享「添好韻好禮2選1」！</strong><br>
+          1. <strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
+          2. 限加入 <strong>LINE@ 壽星訂購</strong>，<strong>取貨／寄出日須於生日當月內</strong>。<br>
+          3. 壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。
+        </span>
+      </div>
+    </div>
 
-    <div class="section-title">取貨、壽星禮與聯絡資訊</div>
-    <section class="form-card">
-      <div class="field">
-        <label for="customerName">訂購人姓名 *</label>
-        <input id="customerName" type="text" placeholder="請輸入姓名" required />
-      </div>
-      <div class="field">
-        <label for="customerPhone">聯絡電話 *</label>
-        <input id="customerPhone" type="tel" placeholder="09xx-xxx-xxx" required />
-      </div>
-      <div class="field">
-        <label for="deliveryMethod">取貨方式 *</label>
-        <select id="deliveryMethod">
-          <option value="711">7-11 賣貨便到付（滿 2 包免運，未滿收 NT$40）</option>
-          <option value="pickup">門市自取（免運）</option>
-        </select>
-      </div>
-      <div class="field" id="pickupDateWrap" style="display:none;">
-        <label for="pickupDate">預計自取日期</label>
-        <input id="pickupDate" type="date" />
-      </div>
-      <div class="field">
-        <label>
-          <input id="isBirthday" type="checkbox" style="width:auto;margin-right:6px;" />
-          我是 12 月壽星（已加入 LINE@ 並於當月完成取貨／寄出）
-        </label>
-        <div id="birthdayGiftWrap" class="gift-box hidden">
-          <div style="margin-bottom:6px;font-weight:600;color:#4a3525;">添好韻好禮 2 選 1（單筆咖啡豆滿 NT$1,500 適用）</div>
-          <select id="birthdayGiftOption">
-            <option value="filter">贈濾紙 1 包</option>
-            <option value="discount100">現折 NT$100</option>
-          </select>
-          <div id="birthdayStatus" class="status-note" style="margin-top:6px;"></div>
-        </div>
-      </div>
-      <div class="field">
-        <label for="note">備註（如：研磨需求、取貨時段）</label>
-        <textarea id="note" rows="2" placeholder="無特殊需求可留空"></textarea>
-      </div>
-    </section>
+    <div class="admin-preview-bar" id="admin-preview-bar">
+      <span id="admin-preview-text">🛠️ <strong>店長／桌機預覽模式</strong>（一般外部訪客仍會被攔截）</span>
+      <button type="button" class="btn-exit-admin" onclick="disableAdminPreview()">切回訪客阻擋畫面</button>
+    </div>
 
-    <div class="section-title">訂單明細預覽</div>
-    <section class="form-card">
-      <pre id="orderPreview">尚未選購咖啡豆</pre>
-    </section>
-  </main>
-
-  <div class="summary-bar">
-    <div class="summary-inner">
-      <div class="summary-text">
-        <div id="summaryMeta">共 0 包 · 運費 NT$0</div>
-        <div class="summary-total">應付金額 NT$<span id="summaryTotal">0</span></div>
+    <div id="paused-order-box" class="paused-order-card" style="display: none;">
+      <div class="paused-order-icon">⏸️</div>
+      <div class="paused-order-title">目前暫停線上訂購需求單</div>
+      <div class="paused-order-desc" id="paused-order-reason">
+        目前鮮烘排程整理中，暫時關閉線上訂購需求單。<br>
+        若有選豆或急用需求，歡迎直接點擊下方按鈕於 LINE@ 洽詢。
       </div>
-      <button class="submit-btn" id="submitBtn" disabled>送出訂單至 LINE</button>
+      <a class="btn-join-line-large" href="https://lin.ee/ZQuA5zV" target="_blank" rel="noopener noreferrer">
+        💬 313 LINE@給你問
+      </a>
+    </div>
+
+    <div class="cs-bar">
+      <div class="cs-info">
+        <strong>訂購或選豆有疑問嗎？</strong>
+      </div>
+      <a class="btn-line-cs" href="https://lin.ee/ZQuA5zV" target="_blank" rel="noopener noreferrer">
+        💬 313 LINE@給你問
+      </a>
+    </div>
+
+    <div class="pre-bday-banner" id="pre-bday-banner"></div>
+
+    <div id="loading" class="loading">☕ 正在從雲端同步今日新鮮豆單...</div>
+
+    <div id="menu-container" style="display: none;">
+      <!-- 烘焙度快速篩選列 -->
+      <div class="roast-filter-bar" id="roast-filter-bar">
+        <button type="button" class="roast-chip active" data-roast="all" onclick="setRoastFilter('all')">全部品項</button>
+        <button type="button" class="roast-chip" data-roast="light" onclick="setRoastFilter('light')">淺焙／花果酸甜</button>
+        <button type="button" class="roast-chip" data-roast="medium" onclick="setRoastFilter('medium')">中焙／平衡甜潤</button>
+        <button type="button" class="roast-chip" data-roast="dark" onclick="setRoastFilter('dark')">中深焙／醇厚苦甘</button>
+      </div>
+
+      <div class="section-title">
+        <span>精選單品咖啡豆</span>
+        <span class="section-sub" id="bean-count-sub">(225g/包)</span>
+      </div>
+      <div id="bean-list"></div>
+
+      <div class="section-title" id="acc-section-title" style="display: none;">
+        <span>手沖濾紙配件</span>
+        <span class="section-sub">1包豆限搭1包加購優惠價</span>
+      </div>
+      <div id="accessory-list"></div>
+    </div>
     </div>
   </div>
 
-  <!-- 若使用 LIFF，請於部署時引入 SDK 並填入 LIFF_ID -->
-  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <script>
-    const LIFF_ID = ""; // TODO: 部署時填入實際 LIFF ID
+  <div class="bottom-bar" id="bottom-bar" style="display: none;">
+    <div class="bottom-inner">
+      <div class="cart-summary">
+        <span class="cart-total" id="bar-total">預估小計：NT$0</span>
+        <span class="cart-detail" id="bar-detail">尚未選購商品</span>
+      </div>
+      <button class="btn-checkout" id="btn-open-modal" disabled onclick="openCheckoutModal()">
+        送出確認
+      </button>
+    </div>
+  </div>
 
-    // 範例豆單（實務上可由 Google Sheets 動態載入覆蓋）
-    const beans = [
-      { code: "01", name: "哥倫比亞 克拉拉莊園", roast: "淺焙", price: 520, desc: "花果香明亮 · 建議水溫 91°C–92°C" },
-      { code: "02", name: "衣索比亞 耶加雪菲", roast: "淺焙", price: 480, desc: "柑橘茉莉 · 建議水溫 91°C–92°C" },
-      { code: "03", name: "經典綜合配方豆", roast: "中深焙", price: 450, desc: "堅果可可 · 建議水溫 86°C–88°C" }
+  <div class="modal-overlay" id="checkout-modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>預估明細與送出確認</h2>
+        <button class="btn-close" onclick="closeCheckoutModal()">✕</button>
+      </div>
+
+      <div id="checkout-form-body">
+        <div class="order-preview" id="modal-order-preview"></div>
+
+        <!-- 🎂 LINE@ 會員當月壽星禮遇區 -->
+        <div class="birthday-card" id="birthday-section"></div>
+
+        <div class="form-group">
+          <label for="customer-info" id="customer-label">訂購人姓名／手機 <span class="required-tag">*（必填）</span></label>
+          <input type="text" id="customer-info" placeholder="例如：王小明 / 0912-345-678" />
+          <span class="field-hint" id="customer-hint">※ 非透過 LINE@ App 內送出，請務必填寫姓名與聯絡手機以便確認需求。</span>
+        </div>
+
+        <div class="form-group">
+          <label for="delivery-method">取貨／寄送方式 *</label>
+          <select id="delivery-method" onchange="updateCheckoutModal()">
+            <option value="店面自取">店面自取</option>
+            <option value="7-11 店到店">7-11 店到店</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="pickup-date-group">
+          <label for="pickup-date">預計自取日期（首選單日）*</label>
+          <select id="pickup-date" onchange="updateCheckoutModal()">
+            <option value="">請選擇預計自取營業日...</option>
+          </select>
+          <span class="field-hint">※ 已自動排除週六、週日及國定／店休日（限週一～週五 08:00～16:00 自取；如須其他日期，請選「其他日期」並於下方備註欄說明）。</span>
+        </div>
+
+        <div class="delivery-notice" id="delivery-notice"></div>
+
+        <div class="form-group">
+          <label for="order-note">備註欄</label>
+          <textarea id="order-note" placeholder="如需開立收據、指定其他自取日期，或有其他需求請於此留言。"></textarea>
+        </div>
+
+        <div class="submit-disclaimer">
+          ※ 送出後，所有需求皆需經確認方始進行（不代表即時成立）。<br>
+          ※ 優惠資格以「實際取貨／寄出日」為準（改期跨月恕不適用）；交易未完成前，本店保留修改、終止、核定之權利。
+        </div>
+
+        <button class="btn-submit" id="btn-submit-order" onclick="submitOrderToLine()">
+          送出需求給 313 CAFE 確認
+        </button>
+      </div>
+
+      <div class="receipt-view" id="receipt-view">
+        <div class="bday-celebrate-popup" id="bday-celebrate-popup">
+          <span class="bday-cake-emoji">🎂</span>
+          <span class="bday-cake-caption">壽星添韻好禮已登錄・祝您生日啡嘗快樂！</span>
+        </div>
+        <div class="receipt-title" id="receipt-title">✅ 需求明細已留存</div>
+        <div class="receipt-sub" id="receipt-sub">
+          已為您自動複製完整需求明細。請點下方按鈕前往 <strong>313 CAFE LINE@（@ily7099d）</strong> 聊天室直接貼上傳送（需經確認方始進行）。
+        </div>
+        <pre class="receipt-pre" id="receipt-pre"></pre>
+        <div class="receipt-actions">
+          <button type="button" class="btn-receipt-copy" onclick="copyLastOrderText()">📋 複製明細</button>
+          <a class="btn-receipt-line" href="https://line.me/R/ti/p/@ily7099d" target="_blank" rel="noopener noreferrer">💬 開啟 313 CAFE LINE@</a>
+        </div>
+      </div>
+
+
+    </div>
+  </div>
+
+  <script>
+    const LIFF_ID = "2013148417-mLhl2Afg";
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxBqV4qsHIQr2f34CXVXXAn4Z2eU3w2XlIZ-SbF1JR8qkrnLsx8X6_lKtDNU4CG6jej/exec";
+    // 訂購頁總開關（備援常數：true = 開啟訂購、false = 暫停訂購；若雲端試算表/GAS有回傳開關狀態則以雲端為準）
+    const ORDER_PAGE_ENABLED = true;
+    const DEFAULT_PAUSE_REASON = "目前鮮烘排程整理中，暫時關閉線上訂購需求單。\n若有選豆或急用需求，歡迎直接點擊下方按鈕於 LINE@ 洽詢。";
+    const LINE_OA_ID = "@ily7099d";
+    const LINE_OA_URL = "https://lin.ee/ZQuA5zV";
+    const OTHER_DATE_VALUE = "其他日期（詳見備註）";
+    const BIRTHDAY_UNIT_AMOUNT = 1500;
+
+    // 內建台灣國定假日（2026年底～2027全年），亦會與 Google 試算表「公休日」合併遮蔽
+    const BUILTIN_TW_HOLIDAYS = [
+      "2026-12-25", // 行憲紀念日
+      "2027-01-01", // 元旦
+      "2027-02-05", "2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", "2027-02-10", // 2027 農曆春節連假
+      "2027-02-28", "2027-03-01", // 和平紀念日及補假
+      "2027-04-04", "2027-04-05", // 兒童節與民族掃墓節
+      "2027-05-01", // 勞動節
+      "2027-06-09", // 端午節
+      "2027-09-15", // 中秋節
+      "2027-09-28", // 教師節
+      "2027-10-10", "2027-10-11", // 國慶日及補假
+      "2027-10-25", // 臺灣光復暨金門古寧頭大捷紀念日
+      "2027-12-25"  // 行憲紀念日
     ];
 
-    const cart = {};
-    const beanListEl = document.getElementById("beanList");
-    const deliveryEl = document.getElementById("deliveryMethod");
-    const pickupDateWrap = document.getElementById("pickupDateWrap");
-    const isBirthdayEl = document.getElementById("isBirthday");
-    const birthdayGiftWrap = document.getElementById("birthdayGiftWrap");
-    const birthdayGiftOptionEl = document.getElementById("birthdayGiftOption");
-    const birthdayStatusEl = document.getElementById("birthdayStatus");
-    const summaryMetaEl = document.getElementById("summaryMeta");
-    const summaryTotalEl = document.getElementById("summaryTotal");
-    const orderPreviewEl = document.getElementById("orderPreview");
-    const submitBtn = document.getElementById("submitBtn");
+    let catalog = [];
+    let cart = {};
+    let lastGeneratedMessage = "";
+    let lineDisplayName = "";
+    let lineUserId = "";
+    let customHolidays = [];
+    let selectedRoastFilter = "all"; // 'all' | 'light' | 'medium' | 'dark'
+    let remoteOrderOpen = null; // null = 依網頁備援常數 ORDER_PAGE_ENABLED；true/false = 依雲端回傳狀態
+    let remotePauseReason = "";
 
-    function renderBeans() {
-      beanListEl.innerHTML = "";
-      beans.forEach((b) => {
-        const qty = cart[b.code] || 0;
+    // 生日禮狀態（支援 4 款濾紙 + 現金折抵 $100）
+    let bdayClaimed = false;
+    let bdayDateText = "";
+    let bdayGifts = {
+      v60_01: 0,
+      v60_02: 0,
+      discount: 0
+    };
+
+    const BDAY_FILTER_OPTIONS = [
+      { key: "v60_01", title: "HARIO V60 濾紙 01型", sub: "1~2人份（包）" },
+      { key: "v60_02", title: "HARIO V60 濾紙 02型", sub: "1~4人份（包）" }
+    ];
+
+    function setRoastFilter(filterKey) {
+      selectedRoastFilter = filterKey;
+      document.querySelectorAll(".roast-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-roast") === filterKey);
+      });
+      renderCatalog();
+    }
+
+    function matchesRoastFilter(item, filterKey) {
+      if (filterKey === "all") return true;
+      const r = String(item.roast || "").trim();
+      if (filterKey === "light") {
+        // 淺焙／花果酸甜：含「淺」（涵蓋 淺、淺+、淺++烘焙）
+        return r.includes("淺");
+      }
+      if (filterKey === "dark") {
+        // 中深焙／醇厚苦甘：不含「淺」，且含「深」或「++」（涵蓋 中深烘焙、中++烘焙、深烘焙）
+        return !r.includes("淺") && (r.includes("深") || r.includes("++"));
+      }
+      if (filterKey === "medium") {
+        // 中焙／平衡甜潤：含「中」且不含「淺」、「深」與「++」
+        return r.includes("中") && !r.includes("淺") && !r.includes("深") && !r.includes("++");
+      }
+      return true;
+    }
+
+    function isMobileDevice() {
+      const ua = navigator.userAgent || navigator.vendor || window.opera || "";
+      return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+    }
+
+    function isInsideLineClient() {
+      return (typeof liff !== "undefined" && typeof liff.isInClient === "function" && liff.isInClient());
+    }
+
+    const ADMIN_STORAGE_KEY = "cafe313_admin_preview_v1";
+
+    function syncAdminPreviewFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const adminParam = (params.get("admin") || "").trim().toLowerCase();
+        const devParam = (params.get("dev") || "").trim().toLowerCase();
+
+        if (adminParam === "off" || adminParam === "0" || devParam === "off" || devParam === "0") {
+          localStorage.removeItem(ADMIN_STORAGE_KEY);
+          return;
+        }
+        if (adminParam === "313" || adminParam === "1" || adminParam === "true" || devParam === "1" || devParam === "true") {
+          localStorage.setItem(ADMIN_STORAGE_KEY, "true");
+        }
+      } catch (e) {
+        console.warn("讀取預覽參數略過:", e);
+      }
+    }
+
+    function isAdminPreviewEnabled() {
+      try {
+        return localStorage.getItem(ADMIN_STORAGE_KEY) === "true";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function disableAdminPreview() {
+      try {
+        localStorage.removeItem(ADMIN_STORAGE_KEY);
+      } catch (e) {}
+      try {
+        if (window.history && typeof window.history.replaceState === "function") {
+          const url = new URL(window.location.href);
+          url.searchParams.delete("admin");
+          url.searchParams.delete("dev");
+          window.history.replaceState({}, document.title, url.toString());
+        }
+      } catch (e) {
+        console.warn("清除網址預覽參數略過:", e);
+      }
+      enforceMobileLineAccess();
+    }
+
+    function isAllowedMobileLineOrder() {
+      return (isInsideLineClient() && isMobileDevice()) || isAdminPreviewEnabled();
+    }
+
+    function enforceMobileLineAccess() {
+      syncAdminPreviewFromUrl();
+      const invalidBox = document.getElementById("invalid-access-box");
+      const storeContent = document.getElementById("storefront-content");
+      const bottomBar = document.getElementById("bottom-bar");
+      const adminBar = document.getElementById("admin-preview-bar");
+
+      const inMobileLine = isInsideLineClient() && isMobileDevice();
+      const isAdminMode = !inMobileLine && isAdminPreviewEnabled();
+
+      if (adminBar) {
+        adminBar.classList.toggle("show", isAdminMode);
+      }
+
+      if (inMobileLine || isAdminMode) {
+        if (invalidBox) invalidBox.style.display = "none";
+        if (storeContent) storeContent.style.display = "block";
+        if (bottomBar) bottomBar.style.display = "block";
+        return true;
+      } else {
+        if (invalidBox) invalidBox.style.display = "block";
+        if (storeContent) storeContent.style.display = "none";
+        if (bottomBar) bottomBar.style.display = "none";
+        return false;
+      }
+    }
+
+    // 依據開啟環境切換訂購人欄位為「選填（LINE內）」或「必填（外部網頁）」
+    function updateCustomerFieldRequirement() {
+      const labelEl = document.getElementById("customer-label");
+      const inputEl = document.getElementById("customer-info");
+      const hintEl = document.getElementById("customer-hint");
+      if (!labelEl || !inputEl || !hintEl) return;
+
+      if (isInsideLineClient()) {
+        labelEl.innerHTML = '訂購人稱呼／手機 <span class="optional-tag">（選填）</span>';
+        inputEl.placeholder = "例如：王小明 / 0912-345-678（不填亦可直接送出）";
+        hintEl.innerText = "※ 透過 LINE@ 提出需求可直接聯繫；若方便自取核對或物流通知，歡迎留下稱呼與手機。";
+      } else {
+        labelEl.innerHTML = '訂購人姓名／手機 <span class="required-tag">*（必填）</span>';
+        inputEl.placeholder = "請填寫姓名與手機（例如：王小明 / 0912-345-678）";
+        hintEl.innerText = "※ 非透過 LINE@ App 內送出，請務必填寫姓名與聯絡手機以便確認需求。";
+      }
+    }
+
+    function getTaiwanNow() {
+      const now = new Date();
+      return new Date(now.getTime() + 8 * 60 * 60 * 1000);
+    }
+
+    // 正規化生日輸入（移除空白、統一全形斜線／符號為半形 /）
+    function normalizeBirthdayInput(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/[\s　​-‍﻿]/g, "")
+        .replace(/[／∕－—–\.\-月]/g, "/")
+        .replace(/日/g, "");
+    }
+
+    // 解析生日字串中的月份（支援 "12/15", "12／15", "01-02", "1月2日", "1.2" 等格式）
+    function parseBirthdayMonth(str) {
+      const clean = normalizeBirthdayInput(str);
+      if (!clean) return null;
+      const match = clean.match(/^0?([1-9]|1[0-2])\/0?([1-9]|[12][0-9]|3[01])$/);
+      if (!match) return null;
+      const month = parseInt(match[1], 10);
+      const day = parseInt(match[2], 10);
+      const maxDays = [0, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      if (day > maxDays[month]) return null;
+      return month;
+    }
+
+    // 取得基準月份（店面自取：以所選預計自取日的月份為準；7-11 店到店：以下單當月為準）
+    function getTargetReferenceMonth() {
+      const methodEl = document.getElementById("delivery-method");
+      const pickupEl = document.getElementById("pickup-date");
+      const method = methodEl ? methodEl.value : "店面自取";
+      const pickupVal = pickupEl ? pickupEl.value : "";
+
+      if (method === "店面自取") {
+        if (!pickupVal) {
+          return { month: null, sourceLabel: "預計自取日", isOtherDate: false };
+        }
+        if (pickupVal === OTHER_DATE_VALUE) {
+          return { month: null, sourceLabel: "其他日期", isOtherDate: true };
+        }
+        const m = pickupVal.match(/^\d{4}\/(\d{2})\/\d{2}/);
+        if (m) {
+          return { month: parseInt(m[1], 10), sourceLabel: `預計自取日（${parseInt(m[1], 10)} 月）`, isOtherDate: false };
+        }
+      }
+
+      const twMonth = getTaiwanNow().getUTCMonth() + 1;
+      return { month: twMonth, sourceLabel: `下單／寄出當月（${twMonth} 月）`, isOtherDate: false };
+    }
+
+    // 產生未來 14 個實際營業日下拉選單（從下一個營業日起算，排除週六、週日、國定假日與試算表公休日）＋ 其他日期選項
+    function populateBusinessDays() {
+      const selectEl = document.getElementById("pickup-date");
+      if (!selectEl) return;
+
+      const prevValue = selectEl.value;
+      const blockedSet = new Set([
+        ...BUILTIN_TW_HOLIDAYS,
+        ...customHolidays.map(d => String(d).trim().replace(/\//g, "-"))
+      ]);
+
+      const weekdayNames = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
+      const twNow = getTaiwanNow();
+      const cursor = new Date(Date.UTC(twNow.getUTCFullYear(), twNow.getUTCMonth(), twNow.getUTCDate() + 1));
+
+      let optionsHtml = '<option value="">請選擇預計自取營業日...</option>';
+      let addedCount = 0;
+      let guard = 0;
+
+      while (addedCount < 14 && guard < 120) {
+        const dow = cursor.getUTCDay();
+        const yyyy = cursor.getUTCFullYear();
+        const mm = String(cursor.getUTCMonth() + 1).padStart(2, "0");
+        const dd = String(cursor.getUTCDate()).padStart(2, "0");
+        const isoDate = `${yyyy}-${mm}-${dd}`;
+
+        if (dow !== 0 && dow !== 6 && !blockedSet.has(isoDate)) {
+          const label = `${yyyy}/${mm}/${dd} (${weekdayNames[dow]})`;
+          optionsHtml += `<option value="${label}">${label}</option>`;
+          addedCount++;
+        }
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
+        guard++;
+      }
+
+      optionsHtml += `<option value="${OTHER_DATE_VALUE}">其他日期（請於備註欄說明）</option>`;
+      selectEl.innerHTML = optionsHtml;
+      if (prevValue) {
+        selectEl.value = prevValue;
+      }
+    }
+
+    function applyLineIdentity(name, userId) {
+      if (name && String(name).trim()) {
+        lineDisplayName = String(name).trim();
+        const infoInput = document.getElementById("customer-info");
+        if (infoInput && !infoInput.value.trim()) {
+          infoInput.value = lineDisplayName;
+        }
+      }
+      if (userId && String(userId).trim()) {
+        lineUserId = String(userId).trim();
+      }
+    }
+
+    async function resolveLineUserProfile(autoLoginIfNeeded = false) {
+      if (typeof liff === "undefined" || !isInsideLineClient()) return;
+
+      // 1. 先嘗試從已解碼的 ID Token 讀取顯示名稱與 sub（不需額外網路請求）
+      try {
+        if (typeof liff.getDecodedIDToken === "function") {
+          const idToken = liff.getDecodedIDToken();
+          if (idToken) {
+            applyLineIdentity(idToken.name, idToken.sub);
+          }
+        }
+      } catch (e) {
+        console.warn("讀取 IDToken 略過:", e);
+      }
+
+      // 2. 若在 LINE 內建瀏覽器尚未登入 LIFF，執行無縫授權以取得顯示名稱
+      if (typeof liff.isLoggedIn === "function" && !liff.isLoggedIn()) {
+        if (autoLoginIfNeeded && typeof liff.login === "function") {
+          try {
+            liff.login({ redirectUri: window.location.href });
+            return;
+          } catch (e) {
+            console.warn("LIFF 自動授權略過:", e);
+          }
+        }
+        return;
+      }
+
+      // 3. 呼叫 getProfile() 取得最新 LINE 顯示名稱與 userId
+      if (!lineDisplayName || !lineUserId) {
+        try {
+          const profile = await liff.getProfile();
+          if (profile) {
+            applyLineIdentity(profile.displayName, profile.userId);
+          }
+        } catch (e) {
+          console.warn("LIFF getProfile 取得失敗:", e);
+        }
+      }
+    }
+
+    window.onload = function () {
+      populateBusinessDays();
+
+      if (typeof liff === "undefined" || !LIFF_ID) {
+        enforceMobileLineAccess();
+        return;
+      }
+
+      liff.init({ liffId: LIFF_ID })
+        .then(async () => {
+          const allowed = enforceMobileLineAccess();
+          if (!allowed) return;
+
+          updateCustomerFieldRequirement();
+          renderPreBirthdayBanner();
+          fetchMenuFromSheets();
+
+          await resolveLineUserProfile(true);
+        })
+        .catch(err => {
+          console.warn("LIFF 初始化略過（外部／桌機環境）:", err);
+          if (enforceMobileLineAccess()) {
+            updateCustomerFieldRequirement();
+            renderPreBirthdayBanner();
+            fetchMenuFromSheets();
+          }
+        });
+    };
+
+    function buildDynamicCatalog(remoteItems) {
+      const items = Array.isArray(remoteItems) ? remoteItems : [];
+      const beans = [];
+      const accessories = [];
+
+      items.forEach((it, idx) => {
+        if (!it || !it.name) return;
+        const cleanName = String(it.name).trim();
+        const isAcc = (it.category === "accessory");
+        if (isAcc) {
+          accessories.push({
+            id: it.id || `sheet-acc-${idx + 1}`,
+            category: "accessory",
+            name: cleanName,
+            origin: it.origin || "",
+            process: it.process || "",
+            roast: it.roast || "",
+            flavor: it.flavor || "",
+            temp: it.temp || "",
+            mood: it.mood || "",
+            recommend: it.recommend !== undefined ? it.recommend : false,
+            price: Number(it.price) || 0,
+            promoPrice: it.promoPrice !== undefined && it.promoPrice !== "" ? Number(it.promoPrice) : undefined,
+            stock: it.stock !== undefined ? it.stock : ""
+          });
+        } else {
+          const beanIndex = beans.length + 1;
+          const displayName = /^\d+\./.test(cleanName) ? cleanName : `${beanIndex}.${cleanName}`;
+          beans.push({
+            id: it.id || `sheet-bean-${beanIndex}`,
+            category: "bean",
+            name: displayName,
+            origin: it.origin || "",
+            process: it.process || "",
+            roast: it.roast || "",
+            flavor: it.flavor || "",
+            temp: it.temp || "",
+            mood: it.mood || "",
+            recommend: it.recommend !== undefined ? it.recommend : (beanIndex === 1),
+            price: Number(it.price) || 0,
+            stock: it.stock !== undefined ? it.stock : ""
+          });
+        }
+      });
+
+      return [...beans, ...accessories];
+    }
+
+    function isOrderPageCurrentlyOpen() {
+      if (remoteOrderOpen !== null) {
+        return Boolean(remoteOrderOpen);
+      }
+      return Boolean(ORDER_PAGE_ENABLED);
+    }
+
+    function applyOrderPageOpenState() {
+      const isOpen = isOrderPageCurrentlyOpen();
+      const adminMode = isAdminPreviewEnabled();
+      const pausedBox = document.getElementById("paused-order-box");
+      const pausedReasonEl = document.getElementById("paused-order-reason");
+      const loadingEl = document.getElementById("loading");
+      const menuEl = document.getElementById("menu-container");
+      const bottomBar = document.getElementById("bottom-bar");
+      const preBday = document.getElementById("pre-bday-banner");
+      const adminBar = document.getElementById("admin-preview-bar");
+      const adminText = document.getElementById("admin-preview-text");
+
+      const reasonText = remotePauseReason || DEFAULT_PAUSE_REASON;
+      if (pausedReasonEl) {
+        pausedReasonEl.innerHTML = reasonText
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\n/g, "<br>");
+      }
+
+      if (!isOpen && !adminMode) {
+        if (pausedBox) pausedBox.style.display = "block";
+        if (loadingEl) loadingEl.style.display = "none";
+        if (menuEl) menuEl.style.display = "none";
+        if (bottomBar) bottomBar.style.display = "none";
+        if (preBday) preBday.style.display = "none";
+        closeCheckoutModal();
+      } else {
+        if (pausedBox) pausedBox.style.display = "none";
+        if (preBday) preBday.style.display = "block";
+        if (bottomBar && isAllowedMobileLineOrder()) bottomBar.style.display = "block";
+        if (adminMode && adminBar && adminText) {
+          adminBar.classList.add("show");
+          adminText.innerHTML = isOpen
+            ? '🛠️ <strong>店長／桌機預覽模式</strong>（目前訂購頁為【開啟】狀態）'
+            : '🛠️ <strong>店長／桌機預覽模式</strong>（目前訂購頁已【暫停】，一般訪客看到暫停公告）';
+        }
+      }
+    }
+
+    async function fetchMenuFromSheets() {
+      const loadingEl = document.getElementById("loading");
+      // 若網頁端備援開關已設為 false，立即套用暫停狀態
+      if (!isOrderPageCurrentlyOpen()) {
+        applyOrderPageOpenState();
+      }
+
+      try {
+        const res = await fetch(GAS_API_URL);
+        const data = await res.json();
+        if (data.status === "success") {
+          // 讀取雲端試算表/GAS 回傳的訂購頁開關狀態（支援 orderOpen / storeOpen / isOpen）
+          const rawOpen = (data.orderOpen !== undefined) ? data.orderOpen
+            : (data.storeOpen !== undefined) ? data.storeOpen
+            : data.isOpen;
+          if (rawOpen !== undefined && rawOpen !== null && rawOpen !== "") {
+            if (typeof rawOpen === "boolean") {
+              remoteOrderOpen = rawOpen;
+            } else {
+              const norm = String(rawOpen).trim().toUpperCase();
+              if (["OFF", "FALSE", "0", "關閉", "暫停", "CLOSE", "CLOSED", "N", "NO"].includes(norm)) {
+                remoteOrderOpen = false;
+              } else if (["ON", "TRUE", "1", "開啟", "開放", "OPEN", "Y", "YES"].includes(norm)) {
+                remoteOrderOpen = true;
+              }
+            }
+          }
+          const rawReason = data.orderPauseReason || data.pauseReason || data.closeMessage || "";
+          if (rawReason && String(rawReason).trim()) {
+            remotePauseReason = String(rawReason).trim();
+          }
+
+          if (!isOrderPageCurrentlyOpen() && !isAdminPreviewEnabled()) {
+            applyOrderPageOpenState();
+            return;
+          }
+
+          const remoteItems = data.items || [];
+          catalog = buildDynamicCatalog(remoteItems);
+          if (Array.isArray(data.holidays)) {
+            customHolidays = data.holidays;
+            populateBusinessDays();
+          }
+          renderCatalog();
+          loadingEl.style.display = "none";
+          document.getElementById("menu-container").style.display = "block";
+          applyOrderPageOpenState();
+        } else {
+          loadingEl.innerText = "⚠️ 無法載入豆單：" + (data.message || "請稍後再試");
+        }
+      } catch (error) {
+        loadingEl.innerText = "⚠️ 連線異常，請確認網路或 GAS 部署網址是否正確。";
+        console.error(error);
+      }
+    }
+
+    function getMaxStock(item) {
+      if (item.stock === undefined || item.stock === null || item.stock === "") {
+        return Infinity;
+      }
+      const parsed = Number(item.stock);
+      return Number.isNaN(parsed) ? Infinity : Math.max(0, parsed);
+    }
+
+    // 取得指定濾紙的加購優惠價（支援試算表 promoPrice 欄位；若未設定則自動識別 02型/L號(103) 為 $110、01型/S號(102) 為 $100）
+    function getAccessoryPromoPrice(item) {
+      if (item.promoPrice !== undefined && item.promoPrice !== null && item.promoPrice !== "") {
+        const parsed = Number(item.promoPrice);
+        if (!Number.isNaN(parsed) && parsed > 0) {
+          return parsed;
+        }
+      }
+      const nameStr = String(item.name || "").toUpperCase();
+      if (nameStr.includes("02") || nameStr.includes("103") || nameStr.includes("L 號") || nameStr.includes("L號")) {
+        return 110;
+      }
+      return 100;
+    }
+
+    function getBeanCountInCart() {
+      return catalog.reduce((sum, item) => {
+        if (item.category === "bean") {
+          return sum + (cart[item.id] || 0);
+        }
+        return sum;
+      }, 0);
+    }
+
+    function hasBeanInCart() {
+      return getBeanCountInCart() > 0;
+    }
+
+    function isItemRecommended(item) {
+      if (!item || item.recommend === undefined || item.recommend === null) return false;
+      if (typeof item.recommend === "boolean") return item.recommend;
+      const val = String(item.recommend).trim().toUpperCase();
+      return val === "TRUE" || val === "YES" || val === "1" || val === "是" || val === "Y";
+    }
+
+    function renderCatalog() {
+      const beanList = document.getElementById("bean-list");
+      const accList = document.getElementById("accessory-list");
+      const accTitle = document.getElementById("acc-section-title");
+      const beanCountSub = document.getElementById("bean-count-sub");
+      beanList.innerHTML = "";
+      accList.innerHTML = "";
+
+      const beanSelected = hasBeanInCart();
+      let visibleBeanCount = 0;
+      let accCount = 0;
+
+      catalog.forEach(item => {
+        const maxStock = getMaxStock(item);
+        const isSoldOut = (maxStock === 0);
+        const isRecommended = isItemRecommended(item);
+        let qty = cart[item.id] || 0;
+
+        if (qty > maxStock) {
+          qty = maxStock;
+          if (qty === 0) delete cart[item.id];
+          else cart[item.id] = qty;
+        }
+
+        const isAccessory = (item.category === "accessory");
+
+        // 咖啡豆依照烘焙度篩選列過濾（已選購進購物車的品項不受切換影響，依然保留在購物車內）
+        if (!isAccessory && !matchesRoastFilter(item, selectedRoastFilter)) {
+          return;
+        }
+
+        const promoPrice = isAccessory ? getAccessoryPromoPrice(item) : item.price;
+        const isDiscounted = (isAccessory && beanSelected && promoPrice < item.price);
+
         const card = document.createElement("div");
-        card.className = "bean-card";
+        card.className = "product-card"
+          + (isRecommended && !isSoldOut ? " featured" : "")
+          + (qty > 0 ? " selected" : "")
+          + (isSoldOut ? " sold-out" : "");
+
+        const recommendBadgeHtml = (isRecommended && !isSoldOut)
+          ? `<span class="recommend-badge">🔥 烘豆師私心推薦</span>`
+          : "";
+
+        const stockBadgeHtml = isSoldOut
+          ? `<span class="stock-badge out">本批已售完</span>`
+          : "";
+
+        const priceHtml = isDiscounted
+          ? `<span class="price">NT$${promoPrice}</span><span class="price-strike">NT$${item.price}</span><span class="price-unit">/ 包 (加購價・每包豆限1包)</span>`
+          : `<span class="price">NT$${item.price}</span><span class="price-unit">/ 包</span>`;
+
+        const disablePlus = isSoldOut || (qty >= maxStock);
+
+        let moodHtml = "";
+        if (item.mood) {
+          if (isRecommended) {
+            moodHtml = `<div class="mood-box featured">✨ <strong>烘豆師私心推薦・獻給這樣的你：</strong>${item.mood}</div>`;
+          } else {
+            moodHtml = `<div class="mood-box">✨ <strong>獻給這樣的你：</strong>${item.mood}</div>`;
+          }
+        } else if (isRecommended) {
+          moodHtml = `<div class="mood-box featured">✨ <strong>烘豆師私心推薦：</strong>本批次風味表現極佳，誠摯推薦給懂喝的你。</div>`;
+        }
+
         card.innerHTML = `
-          <div class="bean-info">
-            <div class="bean-header">
-              <span class="bean-code">[${b.code}]</span>
-              <span class="bean-name">${b.name}</span>
-              <span class="roast-badge">${b.roast}</span>
+          <div class="card-top">
+            <div>
+              <div class="product-title-row">
+                <span class="product-name">${item.name}</span>
+                ${recommendBadgeHtml}
+                ${stockBadgeHtml}
+              </div>
+              <div class="tags">
+                ${item.origin ? `<span class="tag">${item.origin}</span>` : ""}
+                ${item.process ? `<span class="tag">${item.process}</span>` : ""}
+                ${item.roast ? `<span class="tag">${item.roast}</span>` : ""}
+                ${item.temp ? `<span class="tag temp">🌡️ ${item.temp}</span>` : ""}
+              </div>
             </div>
-            <div class="bean-meta">${b.desc}</div>
-            <div class="bean-price">NT$${b.price} / 225g</div>
           </div>
-          <div class="qty-control">
-            <button class="qty-btn" type="button" onclick="updateQty('${b.code}', -1)">−</button>
-            <span class="qty-val" id="qty-${b.code}">${qty}</span>
-            <button class="qty-btn" type="button" onclick="updateQty('${b.code}', 1)">＋</button>
+          <div class="flavor-desc">${item.flavor}</div>
+          ${moodHtml}
+          <div class="card-bottom">
+            <div class="price-box">${priceHtml}</div>
+            <div class="stepper">
+              <button onclick="updateQty('${item.id}', -1)" ${qty === 0 ? "disabled" : ""}>−</button>
+              <span>${qty}</span>
+              <button onclick="updateQty('${item.id}', 1)" ${disablePlus ? "disabled" : ""}>+</button>
+            </div>
           </div>
         `;
-        beanListEl.appendChild(card);
-      });
-    }
 
-    function updateQty(code, delta) {
-      const next = Math.max(0, (cart[code] || 0) + delta);
-      cart[code] = next;
-      const el = document.getElementById(`qty-${code}`);
-      if (el) el.textContent = next;
-      recalc();
-    }
-
-    function buildOrderSummary() {
-      const items = [];
-      let totalBags = 0;
-      let subtotal = 0;
-
-      beans.forEach((b) => {
-        const q = cart[b.code] || 0;
-        if (q > 0) {
-          totalBags += q;
-          const lineTotal = q * b.price;
-          subtotal += lineTotal;
-          items.push({ ...b, qty: q, lineTotal });
+        if (isAccessory) {
+          accList.appendChild(card);
+          accCount++;
+        } else {
+          beanList.appendChild(card);
+          visibleBeanCount++;
         }
       });
 
-      const method = deliveryEl.value;
-      const shipping = (totalBags === 0 || method === "pickup" || totalBags >= 2) ? 0 : 40;
-
-      const isBday = isBirthdayEl.checked;
-      const bdayQualified = isBday && subtotal >= 1500;
-      let discount = 0;
-      let giftLabel = "無";
-      if (bdayQualified) {
-        if (birthdayGiftOptionEl.value === "discount100") {
-          discount = 100;
-          giftLabel = "12月壽星禮：現折 NT$100";
-        } else {
-          giftLabel = "12月壽星禮：贈濾紙 1 包";
-        }
+      if (beanCountSub) {
+        beanCountSub.innerText = `(225g/包｜共 ${visibleBeanCount} 款)`;
       }
 
-      const finalTotal = Math.max(0, subtotal - discount + shipping);
-      return { items, totalBags, subtotal, shipping, discount, giftLabel, bdayQualified, isBday, finalTotal, method };
+      if (visibleBeanCount === 0) {
+        beanList.innerHTML = `<div class="empty-filter-msg">目前此烘焙度暫無上架豆款，歡迎切換其他烘焙度瀏覽 ☕</div>`;
+      }
+
+      accTitle.style.display = accCount > 0 ? "flex" : "none";
+      updateCartSummary();
     }
 
-    function recalc() {
-      const s = buildOrderSummary();
-      pickupDateWrap.style.display = s.method === "pickup" ? "block" : "none";
-      birthdayGiftWrap.classList.toggle("hidden", !s.isBday);
+    function updateQty(id, delta) {
+      const item = catalog.find(i => i.id === id);
+      if (!item) return;
 
-      if (s.isBday) {
-        if (s.subtotal >= 1500) {
-          birthdayStatusEl.className = "status-note";
-          birthdayStatusEl.textContent = "已達 NT$1,500 門檻，符合「添好韻好禮 2 選 1」資格。";
-        } else {
-          birthdayStatusEl.className = "status-note warn";
-          birthdayStatusEl.textContent = `還差 NT$${1500 - s.subtotal} 即可享有 12 月壽星好禮 2 選 1。`;
-        }
-      }
+      const maxStock = getMaxStock(item);
+      const current = cart[id] || 0;
+      const next = current + delta;
 
-      const shipText = s.totalBags === 0
-        ? "運費 NT$0"
-        : (s.shipping === 0 ? "免運" : `運費 NT$${s.shipping}`);
-      summaryMetaEl.textContent = `共 ${s.totalBags} 包 · ${shipText}` + (s.discount > 0 ? ` · 已折 NT$${s.discount}` : "");
-      summaryTotalEl.textContent = s.finalTotal.toLocaleString();
-      submitBtn.disabled = s.totalBags === 0;
-
-      if (s.totalBags === 0) {
-        orderPreviewEl.textContent = "尚未選購咖啡豆";
-        return;
-      }
-
-      const lines = [
-        "【313 CAFE 咖啡豆訂購明細】",
-        ...s.items.map((it, idx) => `${idx + 1}. [${it.code}] ${it.name}（${it.roast}）x ${it.qty} 包 = NT$${it.lineTotal}`),
-        "--------------------",
-        `商品小計：NT$${s.subtotal}`,
-        `運費：${s.shipping === 0 ? "NT$0（免運）" : "NT$" + s.shipping}`,
-        `生日禮：${s.giftLabel}`,
-        `應付總計：NT$${s.finalTotal}`,
-        `取貨方式：${s.method === "pickup" ? "門市自取" : "7-11 賣貨便到付"}`,
-        s.method === "pickup" && document.getElementById("pickupDate").value
-          ? `預計自取日：${document.getElementById("pickupDate").value}`
-          : null,
-        `訂購人：${document.getElementById("customerName").value || "（未填）"}`,
-        `電話：${document.getElementById("customerPhone").value || "（未填）"}`,
-        document.getElementById("note").value ? `備註：${document.getElementById("note").value}` : null
-      ].filter(Boolean);
-
-      orderPreviewEl.textContent = lines.join("\n");
-    }
-
-    async function handleSubmit() {
-      const name = document.getElementById("customerName").value.trim();
-      const phone = document.getElementById("customerPhone").value.trim();
-      if (!name || !phone) {
-        alert("請先填寫訂購人姓名與聯絡電話。");
-        return;
-      }
-      const message = orderPreviewEl.textContent;
-      if (LIFF_ID && window.liff && liff.isInClient()) {
-        await liff.sendMessages([{ type: "text", text: message }]);
-        liff.closeWindow();
+      if (next <= 0) {
+        delete cart[id];
+      } else if (next > maxStock) {
+        alert(`「${item.name}」目前可售上限為 ${maxStock} 包喔！`);
+        cart[id] = maxStock;
       } else {
-        await navigator.clipboard?.writeText(message).catch(() => {});
-        alert("已產生訂單明細並嘗試複製到剪貼簿，請貼上回傳至 313 CAFE LINE@ 由人工確認。");
+        cart[id] = next;
+      }
+      renderCatalog();
+    }
+
+    function calculateCart() {
+      const beanCount = getBeanCountInCart();
+      const isFreeShipping = beanCount >= 2;
+      let remainingPromoQuota = beanCount;
+
+      let totalQty = 0;
+      let beanAmount = 0; // 僅計算單筆咖啡豆正價金額（生日禮滿額基準，不含濾紙配件、運費及任何折抵）
+      let originalTotalAmount = 0; // 所有商品原價合計（供參考）
+      let totalAmount = 0; // 商品小計（濾紙已直接以加購優惠價計入）
+      let savedAmount = 0; // 濾紙加購優惠折抵總額（僅供底部列提示省下金額，不再做減項）
+
+      // 先預算出每款加購濾紙的優惠名額（優先把有限的加購額度配給「單包折價幅度最大」的濾紙，對客人最有利）
+      const selectedAccessories = catalog
+        .filter(item => item.category === "accessory" && (cart[item.id] || 0) > 0)
+        .map(item => {
+          const promoPrice = getAccessoryPromoPrice(item);
+          const unitSaving = Math.max(0, item.price - promoPrice);
+          return { id: item.id, qty: cart[item.id], promoPrice, unitSaving };
+        })
+        .sort((a, b) => b.unitSaving - a.unitSaving);
+
+      const promoAllocationMap = {};
+      selectedAccessories.forEach(acc => {
+        if (acc.unitSaving > 0 && remainingPromoQuota > 0) {
+          const alloc = Math.min(acc.qty, remainingPromoQuota);
+          promoAllocationMap[acc.id] = alloc;
+          remainingPromoQuota -= alloc;
+        } else {
+          promoAllocationMap[acc.id] = 0;
+        }
+      });
+
+      let lines = [];
+
+      catalog.forEach(item => {
+        const qty = cart[item.id] || 0;
+        if (qty > 0) {
+          totalQty += qty;
+          const originalSub = item.price * qty;
+          originalTotalAmount += originalSub;
+
+          if (item.category === "accessory") {
+            const promoPrice = getAccessoryPromoPrice(item);
+            const promoQty = promoAllocationMap[item.id] || 0;
+            const regularQty = qty - promoQty;
+
+            const sub = (promoQty * promoPrice) + (regularQty * item.price);
+            const itemSaving = promoQty * Math.max(0, item.price - promoPrice);
+            totalAmount += sub;
+            savedAmount += itemSaving;
+
+            lines.push({
+              name: item.name,
+              qty: qty,
+              unitPrice: item.price,
+              promoPrice: promoPrice,
+              unitSaving: Math.max(0, item.price - promoPrice),
+              originalSubtotal: originalSub,
+              subtotal: sub,
+              promoQty: promoQty,
+              regularQty: regularQty,
+              itemSaving: itemSaving,
+              hasPromo: promoQty > 0
+            });
+          } else {
+            const sub = item.price * qty;
+            totalAmount += sub;
+            if (item.category === "bean") {
+              beanAmount += sub;
+            }
+            lines.push({
+              name: item.name,
+              qty: qty,
+              unitPrice: item.price,
+              promoPrice: item.price,
+              unitSaving: 0,
+              originalSubtotal: originalSub,
+              subtotal: sub,
+              promoQty: 0,
+              regularQty: qty,
+              itemSaving: 0,
+              hasPromo: false
+            });
+          }
+        }
+      });
+
+      const birthdayEligibleQuota = Math.floor(beanAmount / BIRTHDAY_UNIT_AMOUNT);
+      const birthdayShortfall = BIRTHDAY_UNIT_AMOUNT - (beanAmount % BIRTHDAY_UNIT_AMOUNT);
+
+      return {
+        totalQty,
+        beanCount,
+        beanAmount,
+        birthdayEligibleQuota,
+        birthdayShortfall,
+        isFreeShipping,
+        originalTotalAmount,
+        totalAmount,
+        savedAmount,
+        lines
+      };
+    }
+
+    function updatePromoBannerBirthdayHeadline() {
+      const headlineEl = document.getElementById("promo-bday-headline");
+      if (!headlineEl) return;
+      const currentMonth = getTaiwanNow().getUTCMonth() + 1;
+      headlineEl.innerText = `${currentMonth}月壽星，單筆咖啡豆滿額 NT$1,500，享「添好韻好禮2選1」！`;
+    }
+
+    function renderPreBirthdayBanner() {
+      updatePromoBannerBirthdayHeadline();
+      const bannerEl = document.getElementById("pre-bday-banner");
+      if (!bannerEl) return;
+
+      const currentMonth = getTaiwanNow().getUTCMonth() + 1;
+      const { beanAmount, birthdayEligibleQuota, birthdayShortfall } = calculateCart();
+
+      let progressHtml = "";
+      if (bdayClaimed) {
+        if (birthdayEligibleQuota > 0) {
+          progressHtml = `
+            <div class="pre-bday-progress qualified">
+              🎉 已達標！目前咖啡豆金額 <strong>NT$${beanAmount.toLocaleString()}</strong>，可享 <strong>${birthdayEligibleQuota} 份</strong>「添好韻好禮2選1」（送出確認時自由挑選贈品或現折 $100）。
+            </div>
+          `;
+        } else {
+          progressHtml = `
+            <div class="pre-bday-progress">
+              📊 目前單筆咖啡豆金額 <strong>NT$${beanAmount.toLocaleString()}</strong>，還差 <strong style="color:#C65102;">NT$${birthdayShortfall.toLocaleString()}</strong> 即可解鎖 1 份「添好韻好禮2選1」（不含濾紙配件與運費）。
+            </div>
+          `;
+        }
+      }
+
+      bannerEl.innerHTML = `
+        <label class="pre-bday-check">
+          <input type="checkbox" ${bdayClaimed ? "checked" : ""} onchange="togglePreBirthdayClaim(this.checked)" />
+          <span class="pre-bday-label">🎂 我是${currentMonth}月壽星，申請「添好韻好禮2選1」多買多送!</span>
+        </label>
+        ${progressHtml}
+      `;
+    }
+
+    function togglePreBirthdayClaim(checked) {
+      bdayClaimed = checked;
+      if (!checked) {
+        resetBdayGifts();
+      }
+      renderPreBirthdayBanner();
+      updateCartSummary();
+    }
+
+    function updateCartSummary() {
+      renderPreBirthdayBanner();
+      const currentMonth = getTaiwanNow().getUTCMonth() + 1;
+      const {
+        totalQty,
+        beanCount,
+        birthdayEligibleQuota,
+        birthdayShortfall,
+        isFreeShipping,
+        totalAmount,
+        savedAmount
+      } = calculateCart();
+
+      document.getElementById("bar-total").innerText = `預估小計：NT$${totalAmount.toLocaleString()}`;
+
+      const detailEl = document.getElementById("bar-detail");
+      if (totalQty === 0) {
+        detailEl.innerHTML = bdayClaimed
+          ? `已勾選 ${currentMonth} 月壽星禮（咖啡豆滿 $1,500 解鎖）`
+          : "尚未選購商品";
+        document.getElementById("btn-open-modal").disabled = true;
+      } else {
+        let tags = [];
+        if (isFreeShipping) {
+          tags.push(`<span class="free-ship-badge">✓ 7-11 免運 $0</span>`);
+        } else {
+          tags.push(`<span>7-11 運費 +$40（滿2包豆免運）</span>`);
+        }
+        if (savedAmount > 0) {
+          tags.push(`<span class="discount-badge">加購省 $${savedAmount}</span>`);
+        }
+        if (bdayClaimed) {
+          if (birthdayEligibleQuota > 0) {
+            tags.push(`<span class="free-ship-badge">🎂 享 ${birthdayEligibleQuota} 份壽星禮</span>`);
+          } else {
+            tags.push(`<span class="discount-badge">🎂 壽星禮差 $${birthdayShortfall.toLocaleString()}</span>`);
+          }
+        }
+        const tagText = tags.length > 0 ? ` (${tags.join("｜")})` : "";
+        detailEl.innerHTML = `共 ${totalQty} 項${tagText}`;
+        document.getElementById("btn-open-modal").disabled = false;
       }
     }
 
-    deliveryEl.addEventListener("change", recalc);
-    isBirthdayEl.addEventListener("change", recalc);
-    birthdayGiftOptionEl.addEventListener("change", recalc);
-    ["customerName", "customerPhone", "pickupDate", "note"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", recalc);
-    });
-    submitBtn.addEventListener("click", handleSubmit);
-
-    if (LIFF_ID && window.liff) {
-      liff.init({ liffId: LIFF_ID }).catch(console.error);
+    function getTotalBdayAllocated() {
+      return (
+        (bdayGifts.v60_01 || 0) +
+        (bdayGifts.v60_02 || 0) +
+        (bdayGifts.discount || 0)
+      );
     }
 
-    renderBeans();
-    recalc();
+    function resetBdayGifts() {
+      bdayGifts = {
+        v60_01: 0,
+        v60_02: 0,
+        discount: 0
+      };
+    }
+
+    function syncBirthdayAllocation(quota) {
+      if (quota <= 0) {
+        resetBdayGifts();
+        return;
+      }
+      // 若額度縮水，依序保留目前選項至總額度上限為止；預設保持 0 讓客人自由點 + 挑選贈品或折抵
+      const keys = ["discount", "v60_02", "v60_01"];
+      let remain = quota;
+      keys.forEach(k => {
+        const cur = bdayGifts[k] || 0;
+        const keep = Math.min(cur, remain);
+        bdayGifts[k] = keep;
+        remain -= keep;
+      });
+    }
+
+    function toggleBirthdayClaim(checked) {
+      bdayClaimed = checked;
+      const { birthdayEligibleQuota } = calculateCart();
+      if (checked) {
+        syncBirthdayAllocation(birthdayEligibleQuota);
+      } else {
+        resetBdayGifts();
+      }
+      renderPreBirthdayBanner();
+      updateCartSummary();
+      updateCheckoutModal();
+    }
+
+    function updateBdayDate(val) {
+      bdayDateText = val;
+    }
+
+    function adjustBdayOption(key, delta) {
+      const { birthdayEligibleQuota } = calculateCart();
+      if (birthdayEligibleQuota <= 0) return;
+
+      const currentTotal = getTotalBdayAllocated();
+      if (delta > 0 && currentTotal >= birthdayEligibleQuota) {
+        return;
+      }
+
+      if (Object.prototype.hasOwnProperty.call(bdayGifts, key)) {
+        bdayGifts[key] = Math.max(0, (bdayGifts[key] || 0) + delta);
+      }
+      updateCheckoutModal();
+    }
+
+    function getBdayFilterBreakdownList() {
+      const list = [];
+      if (bdayGifts.v60_01 > 0) list.push(`HARIO V60 濾紙 01型 × ${bdayGifts.v60_01} 包`);
+      if (bdayGifts.v60_02 > 0) list.push(`HARIO V60 濾紙 02型 × ${bdayGifts.v60_02} 包`);
+      return list;
+    }
+
+    function renderBirthdaySection(beanAmount, quota, shortfall) {
+      const boxEl = document.getElementById("birthday-section");
+      if (!boxEl) return;
+
+      const canUseBdayFeature = isInsideLineClient() || isAdminPreviewEnabled();
+      const refInfo = getTargetReferenceMonth();
+
+      if (!canUseBdayFeature) {
+        boxEl.innerHTML = `
+          <div class="birthday-header">
+            <span class="birthday-title">🎂 LINE@ 會員專屬生日禮</span>
+            <span class="birthday-badge">限加入 LINE@ 本人訂購</span>
+          </div>
+          <div class="birthday-desc">
+            <strong>當月壽星，單筆咖啡豆滿額 NT$1,500，享壽星禮 2 選 1（多買多送）！</strong><br>
+            1. 壽星禮：<strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
+            2. 限加入 <strong>LINE@（@ily7099d）壽星訂購</strong>，<strong>取貨／寄出日須於生日當月內</strong>。<br>
+            3. 壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。<br>
+            <span style="color:#8D3B18;">※ 目前為外部網頁瀏覽器，須加入並從 LINE@ 內開啟豆單方可申請與記錄會員權益。</span>
+            <div>
+              <a class="btn-open-line-oa" href="${LINE_OA_URL}" target="_blank" rel="noopener noreferrer">加入 313 CAFE LINE@</a>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const currentMonth = getTaiwanNow().getUTCMonth() + 1;
+
+      // 選項 B：未勾選壽星禮時，確認頁僅保留單行精簡勾選列，版面清爽不干擾
+      if (!bdayClaimed) {
+        resetBdayGifts();
+        boxEl.innerHTML = `
+          <label class="birthday-check-row" style="margin-top:0;padding-top:0;border-top:none;">
+            <input type="checkbox" onchange="toggleBirthdayClaim(this.checked)" />
+            <span>🎂 我是${currentMonth}月壽星，申請「添好韻好禮2選1」多買多送!</span>
+          </label>
+        `;
+        return;
+      }
+
+      if (quota <= 0) {
+        resetBdayGifts();
+        boxEl.innerHTML = `
+          <div class="birthday-header">
+            <span class="birthday-title">🎂 ${currentMonth}月壽星專屬生日禮</span>
+            <span class="birthday-badge">單筆咖啡豆滿 $1,500</span>
+          </div>
+          <div class="birthday-desc">
+            <strong>${currentMonth}月壽星，單筆咖啡豆滿額 NT$1,500，享「添好韻好禮2選1」（多買多送）！</strong><br>
+            1. <strong>贈指定濾紙 1 包</strong> 或 <strong>現折 NT$100</strong>！滿額計費不含配件與運費。<br>
+            2. 限加入 <strong>LINE@ 壽星訂購</strong>，<strong>取貨／寄出日須於生日當月內</strong>。<br>
+            3. 壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。
+          </div>
+          <label class="birthday-check-row">
+            <input type="checkbox" checked onchange="toggleBirthdayClaim(this.checked)" />
+            <span>我是${currentMonth}月壽星，申請「添好韻好禮2選1」多買多送!</span>
+          </label>
+          <div style="margin-top:8px;padding:8px 10px;background:#FFFDF9;border:1px solid #ECCAA0;border-radius:8px;font-size:0.8rem;color:#8D3B18;line-height:1.5;">
+            ⚠️ <strong>尚未達滿額門檻：</strong>目前單筆咖啡豆金額為 <strong>NT$${beanAmount.toLocaleString()}</strong>，還差 <strong>NT$${shortfall.toLocaleString()}</strong> 即可解鎖 1 份壽星禮（可關閉此視窗返回加選咖啡豆，達標後即可自由挑選濾紙或現折 $100）。
+          </div>
+        `;
+        return;
+      }
+
+      syncBirthdayAllocation(quota);
+      const allocated = getTotalBdayAllocated();
+      const remaining = quota - allocated;
+
+      let alignRuleNote = "";
+      if (refInfo.month) {
+        alignRuleNote = `本次基準月份為 <strong>${refInfo.sourceLabel}</strong>，僅限 <strong>${refInfo.month} 月國曆壽星本人</strong>申請（若改期致跨月取貨／寄出，恕自動取消該筆生日禮資格）。`;
+      } else if (refInfo.isOtherDate) {
+        alignRuleNote = `您選擇了「其他日期」，請於備註欄註明希望自取日（<strong>實際自取日須落在國曆生日當月內</strong>，改期跨月恕不適用）。`;
+      } else {
+        alignRuleNote = `請先於下方選擇「預計自取日期」，<strong>實際取貨日須落在國曆生日當月內</strong>（改期跨月恕不適用）。`;
+      }
+
+      const filterRowsHtml = BDAY_FILTER_OPTIONS.map((opt, idx) => {
+        const count = bdayGifts[opt.key] || 0;
+        const labelPrefix = ["1A", "1B", "1C", "1D"][idx];
+        return `
+          <div class="bday-alloc-row">
+            <div class="bday-option-text">
+              <span>🎁 選項 ${labelPrefix}：${opt.title}</span>
+              <span class="bday-option-sub">${opt.sub}</span>
+            </div>
+            <div class="bday-stepper">
+              <button type="button" onclick="adjustBdayOption('${opt.key}', -1)" ${count === 0 ? "disabled" : ""}>−</button>
+              <span>${count}</span>
+              <button type="button" onclick="adjustBdayOption('${opt.key}', 1)" ${remaining === 0 ? "disabled" : ""}>+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const detailsHtml = `
+        <div class="birthday-details">
+          <label class="bday-sub-label">請填寫壽星本人國曆生日（月／日）* <span class="required-tag">（必填）</span>：</label>
+          <input type="text" class="bday-input" id="bday-date-input" value="${bdayDateText}" oninput="updateBdayDate(this.value)" placeholder="例如：12/15（限國曆生日，須與取貨／寄出同月）" />
+          <div style="font-size:0.75rem;color:#8D3B18;margin:-6px 0 8px;">※ ${alignRuleNote}</div>
+
+          <label class="bday-sub-label">「添好韻好禮2選1」分配（共可選 ${quota} 份，多買多送）：</label>
+          ${filterRowsHtml}
+          <div class="bday-alloc-row">
+            <div class="bday-option-text">
+              <span>💰 選項 2：訂單金額現折 NT$100</span>
+              <span class="bday-option-sub">直接折抵本筆訂單總金額（份）</span>
+            </div>
+            <div class="bday-stepper">
+              <button type="button" onclick="adjustBdayOption('discount', -1)" ${bdayGifts.discount === 0 ? "disabled" : ""}>−</button>
+              <span>${bdayGifts.discount}</span>
+              <button type="button" onclick="adjustBdayOption('discount', 1)" ${remaining === 0 ? "disabled" : ""}>+</button>
+            </div>
+          </div>
+          <span class="bday-quota-status ${remaining === 0 ? "done" : ""}">
+            ${remaining === 0
+              ? `✓ 已選滿 ${quota} 份生日好禮！`
+              : `尚有 ${remaining} 份好禮可選擇（請按 + 分配）`}
+          </span>
+          <span class="bday-fallback-note">※ 聲明：限加入 LINE@ 壽星本人訂購（同一帳號限登錄一組生日月份，必要時須出示證件核對）；壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利。</span>
+        </div>
+      `;
+
+      boxEl.innerHTML = `
+        <div class="birthday-header">
+          <span class="birthday-title">🎂 ${currentMonth}月壽星專屬生日禮</span>
+          <span class="birthday-badge">已達標・可享 ${quota} 份</span>
+        </div>
+        <div class="birthday-desc">
+          咖啡豆已滿額 <strong>NT$${beanAmount.toLocaleString()}</strong>，可選 <strong>${quota} 份</strong>（贈指定濾紙 1 包或現折 NT$100；取貨／寄出須於生日當月內）。
+        </div>
+        <label class="birthday-check-row">
+          <input type="checkbox" checked onchange="toggleBirthdayClaim(this.checked)" />
+          <span>申請「添好韻好禮2選1」</span>
+        </label>
+        ${detailsHtml}
+      `;
+    }
+
+    function openCheckoutModal() {
+      if (!enforceMobileLineAccess()) {
+        alert("此訂購方式無效，請使用手機加入 313 CAFE LINE@（@ily7099d）後，由 LINE@ 內開啟訂購。");
+        return;
+      }
+      if (!isOrderPageCurrentlyOpen() && !isAdminPreviewEnabled()) {
+        alert("目前暫停線上訂購需求單，歡迎洽詢 313 CAFE LINE@（@ily7099d）。");
+        return;
+      }
+      const formBody = document.getElementById("checkout-form-body");
+      const receiptView = document.getElementById("receipt-view");
+      const submitBtn = document.getElementById("btn-submit-order");
+      if (formBody) formBody.style.display = "block";
+      if (receiptView) receiptView.classList.remove("show");
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerText = "送出需求給 313 CAFE 確認";
+      }
+      updateCustomerFieldRequirement();
+      updateCheckoutModal();
+      document.getElementById("checkout-modal").classList.add("open");
+    }
+
+    async function copyLastOrderText() {
+      if (!lastGeneratedMessage) return;
+      try {
+        await navigator.clipboard.writeText(lastGeneratedMessage);
+        alert("📋 已複製需求明細！請至 313 CAFE LINE@（@ily7099d）對話框貼上傳送。");
+      } catch (e) {
+        alert("請長按或全選複製下方確認單文字至 LINE@ 傳送。");
+      }
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById("checkout-modal").classList.remove("open");
+    }
+
+    function showReceiptFallback(messageText, reasonText, showBirthdayCake = false) {
+      lastGeneratedMessage = messageText;
+      const formBody = document.getElementById("checkout-form-body");
+      const receiptView = document.getElementById("receipt-view");
+      const receiptTitle = document.getElementById("receipt-title");
+      const receiptSub = document.getElementById("receipt-sub");
+      const receiptPre = document.getElementById("receipt-pre");
+      const cakePopup = document.getElementById("bday-celebrate-popup");
+
+      if (cakePopup) {
+        cakePopup.classList.toggle("show", Boolean(showBirthdayCake));
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(messageText).catch(() => {});
+      }
+
+      if (receiptTitle) receiptTitle.innerText = "✅ 需求明細已留存";
+      if (receiptSub) {
+        receiptSub.innerHTML = reasonText ||
+          '已為您自動複製完整需求明細。請點下方按鈕開啟 <strong>313 CAFE LINE@（@ily7099d）</strong> 聊天室直接貼上傳送（需經確認方始進行）。';
+      }
+      if (receiptPre) receiptPre.innerText = messageText;
+      if (formBody) formBody.style.display = "none";
+      if (receiptView) receiptView.classList.add("show");
+    }
+
+    function updateCheckoutModal() {
+      const method = document.getElementById("delivery-method").value;
+      const dateGroup = document.getElementById("pickup-date-group");
+      const noticeEl = document.getElementById("delivery-notice");
+      const previewEl = document.getElementById("modal-order-preview");
+      const {
+        beanAmount,
+        birthdayEligibleQuota,
+        birthdayShortfall,
+        originalTotalAmount,
+        totalAmount,
+        savedAmount,
+        isFreeShipping,
+        lines
+      } = calculateCart();
+
+      renderBirthdaySection(beanAmount, birthdayEligibleQuota, birthdayShortfall);
+
+      const canUseBdayFeature = isInsideLineClient() || isAdminPreviewEnabled();
+      const isBdayActive = (canUseBdayFeature && bdayClaimed && birthdayEligibleQuota > 0);
+      const activeBdayDiscount = isBdayActive ? (bdayGifts.discount * 100) : 0;
+      const activeBdayFilters = isBdayActive ? getBdayFilterBreakdownList() : [];
+
+      const is711 = (method === "7-11 店到店");
+      const shippingFee = is711 ? (isFreeShipping ? 0 : 40) : 0;
+      const hasPlusShipping = (is711 && !isFreeShipping);
+      const additionsSubtotal = totalAmount + shippingFee;
+
+      // 減項明細與小計（僅列實際折抵項目，不含已直接寫入加購價的濾紙與已顯示 NT$0 的免運）
+      const deductionRows = [];
+      let totalDeductions = 0;
+
+      if (activeBdayDiscount > 0) {
+        totalDeductions += activeBdayDiscount;
+        deductionRows.push(`
+          <div class="order-line" style="font-size:0.86rem;color:#C65102;margin-top:4px;">
+            <span>🎂 會員生日禮：現金折抵（${bdayGifts.discount} 份）</span>
+            <strong>- NT$${activeBdayDiscount.toLocaleString()}</strong>
+          </div>
+        `);
+      }
+
+      const grandTotal = Math.max(0, additionsSubtotal - totalDeductions);
+
+      // 1. 商品明細（享加購優惠的濾紙直接標註 (-40) 並顯示加購優惠價）
+      const displayRows = [];
+      lines.forEach(l => {
+        if (l.hasPromo && l.unitSaving > 0) {
+          const promoSub = l.promoQty * l.promoPrice;
+          displayRows.push(`
+            <div class="order-line">
+              <div>
+                <span>${l.name}(-${l.unitSaving}) × ${l.promoQty}</span>
+              </div>
+              <strong>NT$${promoSub.toLocaleString()}</strong>
+            </div>
+          `);
+          if (l.regularQty > 0) {
+            const regSub = l.regularQty * l.unitPrice;
+            displayRows.push(`
+              <div class="order-line">
+                <div>
+                  <span>${l.name} × ${l.regularQty}</span>
+                </div>
+                <strong>NT$${regSub.toLocaleString()}</strong>
+              </div>
+            `);
+          }
+        } else {
+          displayRows.push(`
+            <div class="order-line">
+              <div>
+                <span>${l.name} × ${l.qty}</span>
+              </div>
+              <strong>NT$${l.subtotal.toLocaleString()}</strong>
+            </div>
+          `);
+        }
+      });
+
+      let html = displayRows.join("");
+
+      // 2. 運費（7-11 店到店直接列免運 NT$0 或 + NT$40，不再顯示商品小計列）
+      if (is711) {
+        html += `<hr style="border:none;border-top:1px dashed #D5C8BC;margin:8px 0;">`;
+        if (isFreeShipping) {
+          html += `
+            <div class="order-line" style="font-size:0.86rem;color:#2E7D32;">
+              <span>🚚 7-11 店到店運費（滿 2 包豆免運）</span>
+              <strong>NT$0</strong>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="order-line" style="font-size:0.86rem;color:#5D4037;">
+              <span>🚚 7-11 店到店運費</span>
+              <strong>+ NT$${shippingFee.toLocaleString()}</strong>
+            </div>
+          `;
+        }
+      }
+
+      // 3. 生日禮贈品列（顯示 NT$0）
+      activeBdayFilters.forEach(filterLine => {
+        html += `
+          <div class="order-line" style="font-size:0.85rem;color:#8C3D00;margin-top:6px;">
+            <span>🎂 會員生日禮：${filterLine}</span>
+            <strong>NT$0</strong>
+          </div>
+        `;
+      });
+
+      // 4. 減項區（僅於有實際折抵項目時顯示，不再重複列「優惠折抵小計」）
+      if (deductionRows.length > 0) {
+        html += `
+          <hr style="border:none;border-top:1px dashed #D5C8BC;margin:8px 0;">
+          ${deductionRows.join("")}
+        `;
+      }
+
+      // 5. 最終總金額
+      html += `
+        <hr style="border:none;border-top:1px solid #E8DFD5;margin:8px 0;">
+        <div class="order-line" style="font-size:1rem;color:#3E2723;">
+          <strong>預估總金額</strong>
+          <strong>NT$${grandTotal.toLocaleString()}</strong>
+        </div>
+      `;
+
+      previewEl.innerHTML = html;
+
+      if (method === "店面自取") {
+        dateGroup.style.display = "block";
+        noticeEl.className = "delivery-notice pickup";
+        noticeEl.innerHTML = [
+          "🫘 <strong>出貨說明：</strong>預設原豆出貨；如需代客磨粉，需先付清並告知沖煮器具。",
+          "📍 <strong>自取地點：</strong>台北市基隆路二段19-1號（捷運信義線 101大樓站2號口）",
+          "🕒 <strong>營業時間：</strong>週一~週五 08:00~16:00（國定假日休）",
+          "💳 <strong>付款與取貨：</strong>需求確認後為您保留品項，如預約自取請現場付款。"
+        ].join("<br>");
+      } else {
+        dateGroup.style.display = "none";
+        if (isFreeShipping) {
+          noticeEl.className = "delivery-notice free-ship";
+          noticeEl.innerHTML = [
+            "🫘 <strong>出貨說明：</strong>預設原豆出貨（保留最佳鮮度）；如需代客磨粉，須完成預付後始進行研磨，請於備註欄告知沖煮器材。",
+            "🎉 <strong>運費說明：</strong>已享 7-11 店到店免運（單筆咖啡豆任選滿 2 包）！",
+            "📦 送出需求後，將依據品項確認並提供專屬 7-11 下單網址（請於開立後<span class=\"urgent-hours-highlight\">12小時內</span>完成下單，逾期恕不保留庫存與優惠）。"
+          ].join("<br>");
+        } else {
+          noticeEl.className = "delivery-notice";
+          noticeEl.innerHTML = [
+            "🫘 <strong>出貨說明：</strong>預設原豆出貨（保留最佳鮮度）；如需代客磨粉，須完成預付後始進行研磨，請於備註欄告知沖煮器材。",
+            "💡 <strong>運費說明：</strong>未滿 2 包咖啡豆，7-11 店到店運費為 <strong>NT$40</strong>（單筆咖啡豆任選 2 包即享免運，回上一頁加選）。",
+            "📦 送出需求後，將依據品項確認並提供專屬 7-11 下單網址（請於開立後<span class=\"urgent-hours-highlight\">12小時內</span>完成下單，逾期恕不保留庫存與優惠）。"
+          ].join("<br>");
+        }
+      }
+    }
+
+    // 備份需求至 Google 試算表「訂單紀錄」工作表，並回傳後端狀態（支援偵測後端暫停接單）
+    async function backupOrderToSheets(payload) {
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (res && res.ok) {
+          const json = await res.json();
+          if (json && json.status === "paused") {
+            remoteOrderOpen = false;
+            if (json.orderPauseReason) remotePauseReason = json.orderPauseReason;
+            return { paused: true, reason: json.orderPauseReason || json.message || "" };
+          }
+        }
+        return { paused: false };
+      } catch (e) {
+        console.warn("雲端紀錄備份提醒:", e);
+        return { paused: false };
+      }
+    }
+
+    async function submitOrderToLine() {
+      if (!enforceMobileLineAccess()) {
+        alert("此訂購方式無效，請使用手機加入 313 CAFE LINE@（@ily7099d）後，由 LINE@ 內開啟訂購。");
+        return;
+      }
+      if (!isOrderPageCurrentlyOpen() && !isAdminPreviewEnabled()) {
+        alert("目前暫停線上訂購需求單，歡迎洽詢 313 CAFE LINE@（@ily7099d）。");
+        return;
+      }
+      const inLine = isInsideLineClient();
+      const customerInput = document.getElementById("customer-info").value.trim();
+
+      // 非透過 LINE@ App 內送出時，強制檢查姓名與手機必填
+      if (!inLine && !customerInput) {
+        alert("非透過 LINE@ App 內送出，請務必填寫「訂購人姓名／手機」喔！");
+        document.getElementById("customer-info").focus();
+        return;
+      }
+
+      if (inLine && !lineDisplayName) {
+        await resolveLineUserProfile(false);
+      }
+      const latestCustomerInput = document.getElementById("customer-info").value.trim();
+      const customerDisplay = latestCustomerInput || lineDisplayName || "LINE 洽詢貴賓";
+      const deliveryMethod = document.getElementById("delivery-method").value;
+      const pickupDate = document.getElementById("pickup-date").value;
+      const note = document.getElementById("order-note").value.trim();
+
+      if (deliveryMethod === "店面自取" && !pickupDate) {
+        alert("請選擇「預計自取日期」喔！（如須其他日期，請選「其他日期」並於備註欄說明）");
+        return;
+      }
+
+      if (deliveryMethod === "店面自取" && pickupDate === OTHER_DATE_VALUE && !note) {
+        alert("您選擇了「其他日期」，請在下方「備註欄」填寫希望的自取日期喔！");
+        document.getElementById("order-note").focus();
+        return;
+      }
+
+      const {
+        beanAmount,
+        birthdayEligibleQuota,
+        originalTotalAmount,
+        totalAmount,
+        savedAmount,
+        isFreeShipping,
+        lines
+      } = calculateCart();
+
+      // 檢核生日禮欄位（黃金對齊法則：取貨／寄出月份必須與國曆生日月份一致）
+      let birthdaySummaryForMsg = "";
+      let birthdayRecordForSheet = "無";
+      let activeBdayDiscount = 0;
+
+      const canUseBdayFeature = inLine || isAdminPreviewEnabled();
+      if (canUseBdayFeature && bdayClaimed && birthdayEligibleQuota > 0) {
+        const bdayInputEl = document.getElementById("bday-date-input");
+        const liveVal = bdayInputEl ? bdayInputEl.value : bdayDateText;
+        bdayDateText = liveVal;
+        const cleanBday = normalizeBirthdayInput(liveVal);
+
+        if (!cleanBday) {
+          alert("您已勾選申請「會員生日禮」，「請填寫壽星本人國曆生日（月／日）」為必填欄位（例如：12/15）喔！");
+          if (bdayInputEl) bdayInputEl.focus();
+          return;
+        }
+
+        const parsedBdayMonth = parseBirthdayMonth(cleanBday);
+        if (!parsedBdayMonth) {
+          alert("生日格式請填寫國曆「月／日」（例如：12/15 或 01/02）喔！");
+          if (bdayInputEl) bdayInputEl.focus();
+          return;
+        }
+
+        const refInfo = getTargetReferenceMonth();
+        if (refInfo.month && parsedBdayMonth !== refInfo.month) {
+          if (deliveryMethod === "店面自取") {
+            alert(`會員生日禮須於「國曆生日當月」實際取貨！\n您選擇的自取日為 ${refInfo.month} 月，但填寫的生日為 ${parsedBdayMonth} 月，請確認預計自取日期或生日月份是否正確喔！`);
+          } else {
+            alert(`會員生日禮須於「國曆生日當月」訂購寄出！\n目前下單為 ${refInfo.month} 月，但填寫的生日為 ${parsedBdayMonth} 月（若為下月壽星預約自取，取貨方式請選「店面自取」並指定下月自取日）。`);
+          }
+          return;
+        }
+
+        const totalAllocated = getTotalBdayAllocated();
+        if (totalAllocated <= 0) {
+          alert(`您可享 ${birthdayEligibleQuota} 份生日好禮，請至少選擇 1 份好禮（贈指定濾紙 1 包或現折 $100）喔！`);
+          return;
+        }
+
+        activeBdayDiscount = bdayGifts.discount * 100;
+        const giftParts = [...getBdayFilterBreakdownList()];
+        if (bdayGifts.discount > 0) {
+          giftParts.push(`訂單現折 NT$${activeBdayDiscount.toLocaleString()}（${bdayGifts.discount} 份）`);
+        }
+
+        const giftDetailStr = giftParts.join(" ＋ ");
+        birthdaySummaryForMsg = `🎂 會員生日禮（國曆生日：${cleanBday}｜單筆咖啡豆滿額 $${beanAmount.toLocaleString()}）：${giftDetailStr}\n（限加入 LINE@ 壽星訂購，取貨／寄出日須於生日當月內；壽星禮數量有限，本店保留活動相關逕行更改、取消、核定之權利）`;
+        birthdayRecordForSheet = `國曆壽星(${cleanBday})：${giftDetailStr}`;
+      }
+
+      const is711 = (deliveryMethod === "7-11 店到店");
+      const shippingFee = is711 ? (isFreeShipping ? 0 : 40) : 0;
+      const additionsSubtotal = totalAmount + shippingFee;
+
+      const deductionLines = [];
+      let totalDeductions = 0;
+
+      if (activeBdayDiscount > 0) {
+        totalDeductions += activeBdayDiscount;
+        deductionLines.push(`🎂 生日禮折抵：- NT$${activeBdayDiscount.toLocaleString()}`);
+      }
+
+      const grandTotal = Math.max(0, additionsSubtotal - totalDeductions);
+
+      const expandedItemEntries = [];
+      lines.forEach(l => {
+        if (l.hasPromo && l.unitSaving > 0) {
+          const promoSub = l.promoQty * l.promoPrice;
+          expandedItemEntries.push(`${l.name}(-${l.unitSaving}) × ${l.promoQty}（NT$${promoSub.toLocaleString()}）`);
+          if (l.regularQty > 0) {
+            const regSub = l.regularQty * l.unitPrice;
+            expandedItemEntries.push(`${l.name} × ${l.regularQty}（NT$${regSub.toLocaleString()}）`);
+          }
+        } else {
+          expandedItemEntries.push(`${l.name} × ${l.qty}（NT$${l.subtotal.toLocaleString()}）`);
+        }
+      });
+
+      const itemText = expandedItemEntries.map((entry, idx) => `${idx + 1}. ${entry}`).join("\n");
+
+      let deliveryText = "";
+      let amountLines = [];
+      let footerNote = "";
+
+      if (is711) {
+        if (isFreeShipping) {
+          deliveryText = "7-11 店到店（享單筆咖啡豆任選2包免運｜確認後提供專屬 7-11 下單網址，請於開立後【12小時內】完成下單，逾期恕不保留庫存與優惠）";
+          amountLines.push("🚚 7-11 店到店運費（滿 2 包豆免運）：NT$0");
+        } else {
+          deliveryText = "7-11 店到店（未滿2包咖啡豆，運費 NT$40｜確認後提供專屬 7-11 下單網址，請於開立後【12小時內】完成下單，逾期恕不保留庫存與優惠）";
+          amountLines.push(`🚚 7-11 店到店運費：+ NT$${shippingFee.toLocaleString()}`);
+        }
+      }
+
+      if (deductionLines.length > 0) {
+        deductionLines.forEach(d => amountLines.push(d));
+      }
+
+      if (is711) {
+        amountLines.push(`💰 預估總金額：NT$${grandTotal.toLocaleString()}`);
+        footerNote = "※ 送出後，所有需求皆需經確認方始進行（不代表即時成立）。預設原豆出貨；如需代客磨粉須完成預付後始進行研磨。優惠資格以實際寄出日為準，本店保留接單與活動最終核定之權利。";
+      } else {
+        deliveryText = `店面自取（預計自取日：${pickupDate}）\n📍 自取地點：台北市基隆路二段19-1號（捷運信義線 101大樓站2號口）\n🕒 營業時間：週一~週五 08:00~16:00(國定假日休)`;
+        amountLines.push(`💰 預估總金額：NT$${grandTotal.toLocaleString()}`);
+        footerNote = "🫘 出貨說明：預設原豆出貨；如需代客磨粉，需先付清並告知沖煮器具。\n💳 付款與取貨：需求確認後為您保留品項，如預約自取請現場付款。\n※ 送出後需經確認方始進行；優惠資格以實際取貨日為準（改期跨月恕不適用），交易未完成前本店保留修改、終止、核定之權利。";
+      }
+
+      const msgBlocks = [
+        "☕ 【313 CAFE 線上需求確認單（待確認）】",
+        "------------------------",
+        `👤 訂購人：${customerDisplay}`,
+        `🚚 取貨方式：${deliveryText}`,
+        "",
+        "🛒 需求明細（原豆）：",
+        itemText
+      ];
+
+      if (birthdaySummaryForMsg) {
+        msgBlocks.push("");
+        msgBlocks.push(birthdaySummaryForMsg);
+      }
+
+      msgBlocks.push("");
+      msgBlocks.push(amountLines.join("\n"));
+      msgBlocks.push(`📝 備註：${note || "無"}`);
+      msgBlocks.push("------------------------");
+      msgBlocks.push(footerNote);
+
+      const messageText = msgBlocks.join("\n");
+
+      const submitBtn = document.getElementById("btn-submit-order");
+      submitBtn.disabled = true;
+      submitBtn.innerText = "需求傳送中...";
+
+      const hasBirthdayGiftSuccess = Boolean(birthdaySummaryForMsg);
+
+      if (!inLine && isAdminPreviewEnabled()) {
+        showReceiptFallback(
+          messageText,
+          '🛠️ <strong>店長／桌機預覽模式測試完成</strong>（未寫入正式試算表訂單紀錄，亦未發送至正式 LINE@）。以下為客人端實際送出之確認單預覽：',
+          hasBirthdayGiftSuccess
+        );
+        submitBtn.disabled = false;
+        submitBtn.innerText = "送出需求給 313 CAFE 確認";
+        return;
+      }
+
+      // 同步寫入 Google 試算表「訂單紀錄」（含 LINE UserID 與生日禮明細供會員權益控管）
+      const postResult = await backupOrderToSheets({
+        customer: customerDisplay,
+        lineUserId: lineUserId || "-",
+        source: inLine ? "LINE@ LIFF 內" : "外部網頁瀏覽器",
+        deliveryMethod: deliveryMethod,
+        pickupDate: is711 ? "-" : pickupDate,
+        itemsText: itemText,
+        birthdayGift: birthdayRecordForSheet,
+        totalAmount: grandTotal,
+        note: note || "無"
+      });
+
+      if (postResult && postResult.paused && !isAdminPreviewEnabled()) {
+        applyOrderPageOpenState();
+        alert("目前暫停線上訂購需求單，歡迎洽詢 313 CAFE LINE@（@ily7099d）。");
+        submitBtn.disabled = false;
+        submitBtn.innerText = "送出需求給 313 CAFE 確認";
+        return;
+      }
+
+      try {
+        if (inLine) {
+          await liff.sendMessages([{ type: "text", text: messageText }]);
+          if (hasBirthdayGiftSuccess) {
+            alert("🎂 祝您生日快樂！\n📩 需求與會員生日禮申請已送出至 313 CAFE LINE@，請靜候確認後始進行（不代表即時成立）。");
+          } else {
+            alert("📩 需求已送出至 313 CAFE LINE@！請靜候確認後始進行（不代表即時成立）。");
+          }
+          liff.closeWindow();
+        } else {
+          // 外部瀏覽器／電腦版：自動複製明細 + 新分頁開啟 313 CAFE LINE@ 聊天室 + 顯示完整確認單
+          lastGeneratedMessage = messageText;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try { await navigator.clipboard.writeText(messageText); } catch (e) {}
+          }
+          const chatUrl = `https://line.me/R/ti/p/${encodeURIComponent(LINE_OA_ID)}`;
+          window.open(chatUrl, "_blank", "noopener,noreferrer");
+          showReceiptFallback(
+            messageText,
+            '已為您自動複製完整需求明細並嘗試開啟 <strong>313 CAFE LINE@（@ily7099d）</strong>。若未自動跳出聊天室，請點下方「開啟 313 CAFE LINE@」後直接「貼上傳送」即可（需經確認方始進行）。',
+            hasBirthdayGiftSuccess
+          );
+        }
+      } catch (err) {
+        console.warn("LIFF 直接傳送未完成，切換至一鍵複製救援模式:", err);
+        showReceiptFallback(
+          messageText,
+          'LINE 內建直接傳送未完成，已為您自動複製完整需求明細！請點下方「開啟 313 CAFE LINE@」進入聊天室直接「貼上傳送」（需經確認方始進行）。',
+          hasBirthdayGiftSuccess
+        );
+      }
+    }
   </script>
 </body>
 </html>
